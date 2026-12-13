@@ -11,6 +11,7 @@
   const rpc = (fn, a) => K.rpc(fn, a);
   const err = e => { const m = String((e && (e.message || e.error_description)) || e || ""); return /gc_[a-z_]+|schema cache|does not exist|404/i.test(m) ? "Máy chủ chưa có hệ thống Sưu tầm. Chủ web cần chạy file suu-tam.sql trong Supabase." : m || "Có lỗi xảy ra, hãy thử lại." };
   const stars = n => `<span class="gcs" aria-label="${n} sao">${"★".repeat(Math.min(n, 6))}</span>`;
+  const WO = () => !ME || !ME.cfg || ME.cfg.waifu_only !== false; // chỉ quay waifu
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
   const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : ""}<span class="gcft">${c.stars ? stars(c.stars) : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span>${c.series ? `<small class="gcse" title="${esc(c.series)}">${esc(c.series)}</small>` : ""}</span></span></span></button>`;
@@ -31,12 +32,12 @@
   const stage = () => { const F = feature();
     return `<div class="gcsh" aria-hidden="true"><i class="gcry"></i>${F && F.length ? F.map((c, i) => `<span class="gcfx f${i}${F.length === 1 ? " solo" : ""}">${card(c)}</span>`).join("") : [0, 1, 2].map(i => `<span class="gcfx f${i}">${back(3 + i % 3)}</span>`).join("")}</div>` };
   function pRoll() {
-    const c = ME.cfg, free = ME.free, pu = +c.pity_ur || 90, pityLeft = Math.max(0, pu - ME.pity), tot = (c.rates || []).reduce((a, b) => a + +b, 0) || 1, pct = ME.total ? Math.round(ME.owned / ME.total * 100) : 0;
+    const c = ME.cfg, free = ME.free, pu = +c.pity_ur || 90, pityLeft = Math.max(0, pu - ME.pity), tot = (c.rates || []).reduce((a, b) => a + +b, 0) || 1, own = ME.own_pool ?? ME.owned, pct = ME.total ? Math.round(own / ME.total * 100) : 0;
     const per = +c.read_per_roll || 5, done = Math.max(0, per - (ME.read_left || per));
     const f1 = Math.min(free, 1), f10 = Math.min(free, 10), c10 = f10 ? (10 - f10) * c.cost : c.cost10;
-    shell("", `<div class="gcst"><i class="gcsk" aria-hidden="true"></i><div class="gcstx"><p class="gcey">${n0(ME.total)} nhân vật trong vòng quay</p><h3>Vòng quay nhân vật</h3>
+    shell("", `<div class="gcst"><i class="gcsk" aria-hidden="true"></i><div class="gcstx"><p class="gcey">${n0(ME.total)} ${WO() ? "waifu" : "nhân vật"} trong vòng quay</p><h3>${WO() ? "Vòng quay waifu" : "Vòng quay nhân vật"}</h3>
 <p class="gcsub">Quay bằng ${esc(K.cur())} hoặc lượt miễn phí. Mỗi nhân vật là một tấm thẻ, trùng thẻ thì lên sao.</p>
-<div class="gcmt"><div class="gcm"><span>Bộ sưu tập</span><b>${n0(ME.owned)}<small>/${n0(ME.total)}</small></b><i class="gcbar"><i style="width:${pct}%"></i></i></div>
+<div class="gcmt"><div class="gcm"><span>Bộ sưu tập</span><b>${n0(own)}<small>/${n0(ME.total)}</small></b><i class="gcbar"><i style="width:${pct}%"></i></i></div>
 <div class="gcm"><span>Chắc chắn ra ${esc(rn(5))}</span><b>${n0(pityLeft)}<small> lượt nữa</small></b><i class="gcbar pity"><i style="width:${Math.min(100, ME.pity / pu * 100).toFixed(1)}%"></i></i></div></div>
 <div class="gcbtn"><button type="button" class="gcgo" data-n="1"><b>Quay 1</b>${price(f1 ? 0 : c.cost, f1, c)}</button><button type="button" class="gcgo gold" data-n="10"><b>Quay 10</b>${price(c10, f10, c)}</button></div>
 ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(free)}</b> lượt miễn phí, được dùng trước.</p>` : ""}${c.ten_sr ? `<p class="gcnote">Quay 10 luôn có ít nhất một thẻ ${esc(rn(3))} trở lên.</p>` : ""}</div>${stage()}</div>
@@ -82,7 +83,7 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
     try { const [c, cat] = await Promise.all([COL ? Promise.resolve(COL) : rpc("gc_collection", { uid: null }), CAT ? Promise.resolve(CAT) : rpc("gc_catalog")]); COL = c; CAT = cat } catch (e) { $("#gcb").innerHTML = `<p class="empty">${esc(err(e))}</p>`; return }
     const own = new Map((COL.mine || []).map(x => [x.id, x])); let VIS = [];
     const ser = [...new Set(CAT.map(x => x.series).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
-    $("#gcb").innerHTML = `<div class="gccp"><div><b id="gc_ct"></b><i class="gcbar"><i id="gc_pb"></i></i></div><div class="gcrc" id="gc_rc"></div></div><div class="gcf"><div class="gcseg" role="tablist" aria-label="Lọc">${[["", "Tất cả"], ["f", "Waifu"], ["m", "Husbando"]].map(([k, l]) => `<button type="button" role="tab" data-fg="${k}"${F.g === k ? ' class="on"' : ""}>${l}</button>`).join("")}</div>
+    $("#gcb").innerHTML = `<div class="gccp"><div><b id="gc_ct"></b><i class="gcbar"><i id="gc_pb"></i></i></div><div class="gcrc" id="gc_rc"></div></div><div class="gcf">${WO() ? "" : `<div class="gcseg" role="tablist" aria-label="Lọc">${[["", "Tất cả"], ["f", "Waifu"], ["m", "Husbando"]].map(([k, l]) => `<button type="button" role="tab" data-fg="${k}"${F.g === k ? ' class="on"' : ""}>${l}</button>`).join("")}</div>`}
 <select id="gc_r" aria-label="Độ hiếm"><option value="0">Mọi độ hiếm</option>${RN.map((_, i) => `<option value="${i + 1}"${F.r === i + 1 ? " selected" : ""}>${esc(rn(i + 1))}</option>`).join("")}</select>
 <select id="gc_s" aria-label="Bộ truyện"><option value="">Mọi bộ</option>${ser.map(s => `<option${F.s === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>
 <input type="search" id="gc_q" placeholder="Tìm tên nhân vật" value="${esc(F.q)}" aria-label="Tìm tên nhân vật">
@@ -96,7 +97,7 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
       $("#gc_rc").innerHTML = RN.map((_, i) => { const r = i + 1, a = CAT.filter(x => x.r === r && (!F.g || x.g === F.g) && (!F.s || x.series === F.s)), h = a.filter(x => own.has(x.id)).length; return a.length ? `<span class="r${r}"><em class="gcr r${r}">${esc(rn(r))}</em>${n0(h)}/${n0(a.length)}</span>` : "" }).join("");
       VIS = L.slice(0, 600); $("#gc_g").innerHTML = L.length ? L.slice(0, 600).map(x => card(x, { lock: x.lock, fav: x.id === COL.fav })).join("") : `<p class="empty">${own.size ? "Không có nhân vật nào khớp." : 'Bạn chưa có nhân vật nào. Qua mục <a href="#suu-tam">Quay</a> để bắt đầu.'}</p>`;
     };
-    $("#gcb").querySelector(".gcseg").onclick = e => { const b = e.target.closest("[data-fg]"); if (!b) return; F.g = b.dataset.fg; $("#gcb").querySelectorAll("[data-fg]").forEach(x => x.classList.toggle("on", x === b)); draw() };
+    if (WO()) F.g = ""; const sg = $("#gcb").querySelector(".gcseg"); if (sg) sg.onclick = e => { const b = e.target.closest("[data-fg]"); if (!b) return; F.g = b.dataset.fg; $("#gcb").querySelectorAll("[data-fg]").forEach(x => x.classList.toggle("on", x === b)); draw() };
     $("#gc_r").onchange = e => { F.r = +e.target.value; draw() }; $("#gc_s").onchange = e => { F.s = e.target.value; draw() };
     $("#gc_q").oninput = e => { F.q = e.target.value; draw() }; $("#gc_all").onchange = e => { F.all = e.target.checked; draw() };
     $("#gc_g").onclick = e => { const c = e.target.closest("[data-gc]"); if (!c) return; const id = +c.dataset.gc; detail(own.get(id) || { ...CAT.find(x => x.id === id), lock: true }, VIS) };
