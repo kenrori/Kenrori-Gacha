@@ -115,7 +115,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <div class="gcpn"><h4>Thêm nhân vật</h4><p class="mu">Chọn nguồn, tìm tên bộ rồi tích nhân vật muốn thêm. Nhân vật đã có ở nguồn khác sẽ được gộp: ảnh mới thành ảnh phụ, người sở hữu tự chọn ảnh hiển thị. Ảnh lấy thẳng từ trang nguồn. Ảnh VNDB bị đánh dấu gợi cảm hoặc bạo lực sẽ tự bỏ qua.${WO ? " Đang bật chỉ quay waifu: nhân vật nam được bỏ tích sẵn. MyAnimeList không có giới tính, nhớ chọn Waifu trước khi thêm." : ""}</p>
 <div class="gcsrc" role="tablist" aria-label="Nguồn">${Object.entries(PV).map(([k, p]) => `<button type="button" role="tab" class="chip${GCV === k ? " on" : ""}" data-pv="${k}" aria-selected="${GCV === k}"><span><i class="gcd ${k}"></i>${p.n}</span><small>${p.hint}</small></button>`).join("")}</div>
 <div class="g2"><input id="gc_q" placeholder="Tên bộ, ví dụ: Zero no Tsukaima"><button type="button" class="sec" id="gc_go">Tìm trên ${PV[GCV].n}</button></div><div id="gc_sr" class="gcsr"></div><div id="gc_pk"></div></div>
-<div class="gcpn"><h4>Nhập hàng loạt từ AniList</h4><p class="mu">Lấy nhân vật được yêu thích nhất trên AniList, từ cao xuống thấp, tự xếp độ hiếm theo thứ hạng: 0,5% đầu là UR, 2% tiếp là SSR, 7,5% tiếp là SR, 25% tiếp là R, còn lại là N. Nhân vật đã có được giữ nguyên, không bị ghi đè. Công cụ chạy chậm để không bị AniList chặn (khoảng 1.300 nhân vật mỗi phút trước khi lọc, 20.000 nhân vật nữ mất chừng 30 đến 40 phút). Cần để trang này mở trong lúc chạy; tạm dừng rồi bấm lại sẽ chạy tiếp từ chỗ cũ.</p>
+<div class="gcpn"><h4>Nhập hàng loạt từ AniList</h4><p class="mu">Lấy nhân vật được yêu thích nhất trên AniList, từ cao xuống thấp, tự xếp độ hiếm theo thứ hạng: 0,5% đầu là UR, 2% tiếp là SSR, 7,5% tiếp là SR, 25% tiếp là R, còn lại là N. Nhân vật đã có được giữ nguyên, không bị ghi đè; nhân vật đã thêm từ nguồn khác (trùng tên và tên bộ) không bị tạo thêm bản thứ hai mà được thêm ảnh AniList làm ảnh phụ. Muốn thêm nữa thì tăng số rồi bấm lại, công cụ chạy tiếp từ chỗ cũ. Công cụ chạy chậm để không bị AniList chặn (khoảng 1.300 nhân vật mỗi phút trước khi lọc, 20.000 nhân vật nữ mất chừng 30 đến 40 phút). Cần để trang này mở trong lúc chạy; tạm dừng rồi bấm lại sẽ chạy tiếp từ chỗ cũ.</p>
 <div class="g2"><div><label>Số nhân vật muốn có</label><input type="number" id="gb_n" min="100" max="100000" step="100" value="20000"></div><div><label class="ck" style="margin-top:28px"><input type="checkbox" id="gb_f"${WO ? " checked" : ""}> Chỉ lấy nhân vật nữ</label></div></div>
 <div class="acts"><button type="button" id="gb_go">Bắt đầu</button><button type="button" class="sec" id="gb_stop" hidden>Tạm dừng</button><span class="mu" id="gb_st"></span></div><i class="gbbar"><i id="gb_pb"></i></i></div>
 <div class="gcpn"><div class="gclh"><h4>Nhân vật trong kho <small class="mu" id="gl_tot">${n0(R.total)}</small></h4><span class="gcrs">${RN.map((n, i) => BY[i] ? `<em class="gcrt r${i + 1}">${n} ${n0(BY[i])}</em>` : "").join("")}</span></div>
@@ -213,12 +213,14 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
     let BRUN = false;
     const bshow = () => { const st = bst(); Q("#gb_go").textContent = st && !st.done ? "Chạy tiếp" : "Bắt đầu";
       if (st) { Q("#gb_n").value = st.target; Q("#gb_f").checked = st.female; Q("#gb_pb").style.width = Math.min(100, st.rank / st.target * 100).toFixed(1) + "%";
-        Q("#gb_st").textContent = st.done ? `Xong: đã xét ${n0(st.rank)} nhân vật, thêm mới ${n0(st.added)}.` : `Đã xét ${n0(st.rank)}/${n0(st.target)} nhân vật, thêm mới ${n0(st.added)}, đang ở trang ${n0(st.page)} của AniList.` } };
+        Q("#gb_st").textContent = st.done ? `Xong: đã xét ${n0(st.rank)} nhân vật, thêm mới ${n0(st.added)}.` : `Đã xét ${n0(st.rank)}/${n0(st.target)} nhân vật, thêm mới ${n0(st.added)}${st.merged ? `, gộp ảnh vào ${n0(st.merged)} nhân vật có sẵn` : ""}, đang ở trang ${n0(st.page)} của AniList.` } };
     bshow();
     Q("#gb_stop").onclick = () => { BRUN = false; Q("#gb_stop").hidden = true };
     // Không dùng run(): run() khóa mọi nút trong lúc chạy, mà nhập hàng loạt chạy lâu và cần nút Tạm dừng
     Q("#gb_go").onclick = () => (async () => {
       let st = bst(); const target = Math.max(100, Math.min(100000, +Q("#gb_n").value || 20000)), female = Q("#gb_f").checked;
+      // Đã xong mà muốn nhiều hơn: chạy tiếp từ chỗ cũ thay vì quét lại từ đầu
+      if (st && st.female === female && target > st.target && (st.done || confirm(`Tăng mục tiêu từ ${n0(st.target)} lên ${n0(target)} và chạy tiếp từ chỗ cũ?`))) { st.target = target; st.done = false; localStorage.setItem(BK, JSON.stringify(st)) }
       if (!st || st.done || st.target !== target || st.female !== female) {
         if (st && !st.done && !confirm("Đang có một lần nhập chưa xong với thiết lập khác. Bắt đầu lại từ đầu?")) return;
         const imp = (await GC("import_start", { src: "anilist", note: `Nhập hàng loạt AniList: ${n0(target)} nhân vật${female ? " nữ" : ""}` })).id;
@@ -238,7 +240,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
             const m = ((c.media || {}).nodes || [])[0]; if (!m) continue;
             rows.push({ src: "anilist", src_id: String(c.id), name: c.name.full, alt: c.name.native || "", series: m.title.english || m.title.romaji || "", g: gOf(c.gender), img, r: rankR(st.rank, st.target), fav: c.favourites || 0 });
             st.rank++ }
-          if (rows.length) { const r = await GC("bulk", { import_id: st.imp, chars: rows }); st.added += r.n }
+          if (rows.length) { const r = await GC("bulk", { import_id: st.imp, chars: rows }); st.added += r.n; st.merged = (st.merged || 0) + (r.merged || 0) }
           st.page++; if (!pg.pageInfo.hasNextPage) { st.done = true; log("ℹ️ Đã hết danh sách nhân vật AniList cho phép tải.") }
           if (st.rank >= st.target) st.done = true;
           localStorage.setItem(BK, JSON.stringify(st)); bshow(); if (st.done) break;
