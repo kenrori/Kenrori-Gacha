@@ -1,5 +1,5 @@
 /* Kenrori: Sưu tầm nhân vật. Quay gacha cá nhân bằng Linh Thạch, bộ sưu tập, bảng xếp hạng,
-   nhân vật yêu thích trên hồ sơ. Trang nằm trong khu Tu luyện (#suu-tam), dùng hàm gc_* trên Supabase (suu-tam.sql). */
+   nhân vật yêu thích trên hồ sơ. Trang riêng #suu-tam (mục Sưu tầm trên thanh bên), dùng hàm gc_* trên Supabase (suu-tam.sql). */
 (() => {
   const $ = s => document.querySelector(s), app = document.getElementById("app");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -87,12 +87,12 @@ ${free > 0 ? `<p class="gcfree">Bạn có <b>${n0(free)}</b> lượt miễn phí
     if (!c) return; const mine = c.stars && !c.lock, fav = COL && COL.fav === c.id, s = c.slug && window.DATA ? [...(DATA.novels || []), ...(DATA.manga || [])].find(x => x.slug === c.slug) : null;
     const d = document.createElement("div"); d.className = "gcov gcdt done"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", c.name);
     d.innerHTML = `<div class="gcdb r${c.r}"><div class="gcdi${c.lock ? " lock" : ""}">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer">` : ""}</div><div class="gcdx"><em class="gcr r${c.r}">${esc(rn(c.r))}</em><h3>${esc(c.name)}</h3>${c.alt ? `<p class="mu">${esc(c.alt)}</p>` : ""}<p>${s ? `<a href="#${(DATA.manga || []).includes(s) ? "manga" : "novel"}/${esc(s.slug)}">${esc(c.series)}</a>` : esc(c.series || "")}</p><p class="mu">${esc(GN[c.g] || "")}</p>
-${mine ? `${stars(c.stars)}<p class="mu">Đã nhận ${n0(c.copies)} lần${c.at ? `, lần đầu ngày ${new Date(c.at).toLocaleDateString("vi-VN")}` : ""}.</p><button type="button" class="btn${fav ? "" : " pri"}" data-fv>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</button><p class="mu gcfvh">Nhân vật yêu thích hiện trên hồ sơ của bạn và ở bảng xếp hạng.</p>` : c.lock ? '<p class="mu">Bạn chưa có nhân vật này. Quay để có cơ hội nhận.</p>' : ""}
+${mine ? `${stars(c.stars)}<p class="mu">Đã nhận ${n0(c.copies)} lần${c.at ? `, lần đầu ngày ${new Date(c.at).toLocaleDateString("vi-VN")}` : ""}.</p>${(c.imgs || []).length > 1 ? `<p class="gcpk-l">Chọn ảnh hiển thị <small class="mu">(${n0(c.imgs.length)} ảnh)</small></p><div class="gcpk">${c.imgs.map((u, i) => okImg(u) ? `<button type="button" data-pic="${i}"${(c.pic || 0) === i ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'} aria-label="Ảnh ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>` : "").join("")}</div>` : ""}<button type="button" class="btn${fav ? "" : " pri"}" data-fv>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</button><p class="mu gcfvh">Nhân vật yêu thích hiện trên hồ sơ của bạn và ở bảng xếp hạng.</p>` : c.lock ? '<p class="mu">Bạn chưa có nhân vật này. Quay để có cơ hội nhận.</p>' : ""}
 <button type="button" class="btn gcdc" data-x>Đóng</button></div></div>`;
     document.body.append(d);
-    const close = () => { d.remove(); document.removeEventListener("keydown", key) }, key = e => { if (e.key === "Escape") close() };
+    const close = () => { d.remove(); document.removeEventListener("keydown", key); if (d.dataset.ch && location.hash.startsWith("#suu-tam/bo-suu-tap")) pCol() }, key = e => { if (e.key === "Escape") close() };
     document.addEventListener("keydown", key);
-    d.onclick = async e => { if (e.target === d || e.target.closest("[data-x]")) return close(); const b = e.target.closest("[data-fv]"); if (!b) return; b.disabled = true; try { ME = await rpc("gc_set_fav", { cid: fav ? null : c.id }); if (COL) COL.fav = fav ? null : c.id; K.toast(fav ? "Đã bỏ nhân vật yêu thích" : `Đã đặt ${c.name} lên hồ sơ`); close(); if (location.hash.startsWith("#suu-tam/bo-suu-tap")) pCol() } catch (x) { K.toast(err(x)); b.disabled = false } };
+    d.onclick = async e => { if (e.target === d || e.target.closest("[data-x]")) return close(); const pk = e.target.closest("[data-pic]"); if (pk) { const i = +pk.dataset.pic; if (i === (c.pic || 0)) return; d.querySelectorAll("[data-pic]").forEach(x => x.disabled = true); try { await rpc("gc_set_pic", { cid: c.id, i }); c.pic = i; c.img = c.imgs[i]; const im = d.querySelector(".gcdi img"); if (im) im.src = c.img; d.querySelectorAll("[data-pic]").forEach(x => { const on = +x.dataset.pic === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on) }); if (fav && ME && ME.fav) ME.fav.img = c.img; d.dataset.ch = "1"; K.toast("Đã đổi ảnh của " + c.name) } catch (x) { K.toast(err(x)) } d.querySelectorAll("[data-pic]").forEach(x => x.disabled = false); return } const b = e.target.closest("[data-fv]"); if (!b) return; b.disabled = true; try { ME = await rpc("gc_set_fav", { cid: fav ? null : c.id }); if (COL) COL.fav = fav ? null : c.id; K.toast(fav ? "Đã bỏ nhân vật yêu thích" : `Đã đặt ${c.name} lên hồ sơ`); close(); if (location.hash.startsWith("#suu-tam/bo-suu-tap")) pCol() } catch (x) { K.toast(err(x)); b.disabled = false } };
     setTimeout(() => d.querySelector("[data-x]").focus(), 30);
   }
 
@@ -173,6 +173,7 @@ body.gcopen{overflow:hidden}
 .gcdt{background:#07040fcc}
 .gcdb{display:grid;grid-template-columns:minmax(0,300px) minmax(0,320px);gap:22px;background:var(--bg);color:var(--tx);border-radius:18px;padding:22px;max-width:100%}
 .gcdi{border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:var(--s2)}.gcdi img{width:100%;height:100%;object-fit:cover;display:block}.gcdi.lock img{filter:grayscale(1) brightness(.4)}
+.gcpk-l{margin-top:12px!important;font-size:.86rem;font-weight:600}.gcpk{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;max-width:320px}.gcpk button{flex:0 0 48px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:var(--s2);cursor:pointer}.gcpk button.on{border-color:var(--ac,#c0f)}.gcpk button:focus-visible{outline:2px solid var(--ac,#c0f);outline-offset:2px}.gcpk img{width:100%;height:100%;object-fit:cover;display:block}
 .gcdx h3{margin:8px 0 2px;font-size:1.4rem}.gcdx p{margin:4px 0}.gcdx .btn{margin:12px 8px 0 0}.gcfvh{font-size:.82rem}
 .gclb{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .gclb li{display:grid;grid-template-columns:34px 40px minmax(0,1fr) 44px auto;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:var(--s1)}
@@ -183,7 +184,7 @@ body.gcopen{overflow:hidden}
 .gcsc{text-align:right;display:flex;flex-direction:column}.gcsc small{color:var(--mu);font-size:.75rem}
 .gcpf h2 small{font-weight:500;color:var(--mu);font-size:.8rem;margin-left:6px}.gcpfx{display:flex;align-items:flex-end;gap:12px}.gcpfx .gcc{width:130px}
 @media(max-width:760px){.gcov{justify-content:flex-start;padding:16px 12px calc(16px + env(safe-area-inset-bottom))}.gcban{grid-template-columns:1fr;padding:20px}.gcbtn .gcgo{flex:1 1 0;min-width:0}.gcres.ten{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}.gcres.ten .gcse,.gcres.ten .gcs{display:none}.gcres.ten .gcn{font-size:.72rem}.gcres.ten .gcw>b{font-size:.6rem;padding:2px 5px;right:-3px;top:-6px}.gcres{grid-template-columns:repeat(auto-fit,minmax(110px,150px))}
- .gcg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.gcdb{grid-template-columns:1fr;padding:16px}.gcdi{max-height:52vh;aspect-ratio:auto}.gclb li{grid-template-columns:26px 34px minmax(0,1fr) 36px auto;gap:8px}.gcfm{width:36px;height:48px}.gcav{width:34px;height:34px}
+ .gcg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.gcdb{grid-template-columns:1fr;padding:16px}.gcdi{max-height:44vh;aspect-ratio:auto}.gclb li{grid-template-columns:26px 34px minmax(0,1fr) 36px auto;gap:8px}.gcfm{width:36px;height:48px}.gcav{width:34px;height:34px}
  .gcf select,.gcf input[type=search]{flex:1 1 140px}}
 @media(prefers-reduced-motion:reduce){.gcov.go .gcfl,.gcov.go .gcw{animation:none}.gcw{opacity:1;transform:none}.gcim img{transition:none}}
 `;
