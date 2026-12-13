@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản trị · Kenrori</title><link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<script data-theme>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/beaufort-medium.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/beaufort-bold.woff" as="font" type="font/woff" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css?v=20261213a4">
+</head>
+<body>
+<div id="gate"><div class="gc">
+<div class="brand"><i class="lgw"><svg class="lgm" viewBox="32 32 448 448" aria-hidden="true"><rect x="32" y="32" width="448" height="448" rx="108" fill="var(--ac)"/><rect x="150" y="118" width="58" height="276" rx="14" fill="var(--aci,#fff)"/><path class="lgp1" d="M214 262 C250 190 300 140 372 118 C376 150 360 186 330 214 C300 242 262 258 214 262Z" fill="var(--aci,#fff)"/><path class="lgp2" d="M214 262 C262 266 300 284 330 314 C360 344 376 368 372 394 C300 376 250 330 214 262Z" fill="var(--aci,#fff)" opacity=".82"/><path class="lgp1" d="M214 262 C262 236 312 210 362 150" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" opacity=".35"/></svg></i>Kenrori <small>Quản trị</small></div>
+<div class="gatecard" id="login" hidden><h3>Đăng nhập</h3><p class="mu">Nhập mã PIN bạn đã đặt trên thiết bị này.</p>
+<label for="l_pin">Mã PIN</label><input id="l_pin" type="password" autocomplete="current-password" autofocus>
+<button id="l_go">Đăng nhập</button><button type="button" id="l_new" class="sec">Đổi tài khoản hoặc quên PIN</button></div>
+<details class="gatecard" id="setup" open><summary><h3>Chủ web: kết nối GitHub</h3><p class="mu">Chỉ làm một lần trên mỗi thiết bị. Token được mã hóa bằng PIN rồi lưu trong trình duyệt này, lần sau chỉ cần nhập PIN.</p></summary>
+<div class="g2"><div><label for="g_u">Tên người dùng GitHub</label><input id="g_u" placeholder="username"></div><div><label for="g_r">Tên repo</label><input id="g_r" placeholder="kho-game"></div></div>
+<label for="g_b">Nhánh</label><input id="g_b" value="main">
+<label for="g_t">Token <small>(github_pat_..., quyền Contents: Read and write cho đúng repo này)</small></label><input id="g_t" type="password" autocomplete="off">
+<label for="g_p">Đặt mã PIN <small>(ít nhất 6 ký tự, nên dài hơn)</small></label><input id="g_p" type="password" autocomplete="new-password">
+<button id="g_go">Lưu và đăng nhập</button></details>
+<div class="gatecard" id="acct"><h3>Quản trị viên, người được giao truyện</h3><p class="mu">Dùng tài khoản web để sửa truyện, chương và dịch truyện. Quản trị viên sửa được mọi bộ; thành viên được giao chỉ sửa được bộ của mình. Không cần mã GitHub.</p>
+<button type="button" id="a_go" class="sec">Đăng nhập bằng tài khoản web</button>
+<div id="a_pinw" hidden><label for="a_pin" id="a_pinl">Mã PIN trên máy này</label><input id="a_pin" type="password" autocomplete="off"><small class="mu" id="a_pinh"></small><button type="button" id="a_ok">Vào trang quản trị</button></div>
+<p class="mu" id="a_msg" role="status"></p></div>
+<a class="back" href="index.html">Quay lại trang chính</a>
+</div></div>
+
+<div id="app" hidden>
+<aside id="nav"><div class="brand"><i class="lgw"><svg class="lgm" viewBox="32 32 448 448" aria-hidden="true"><rect x="32" y="32" width="448" height="448" rx="108" fill="var(--ac)"/><rect x="150" y="118" width="58" height="276" rx="14" fill="var(--aci,#fff)"/><path class="lgp1" d="M214 262 C250 190 300 140 372 118 C376 150 360 186 330 214 C300 242 262 258 214 262Z" fill="var(--aci,#fff)"/><path class="lgp2" d="M214 262 C262 266 300 284 330 314 C360 344 376 368 372 394 C300 376 250 330 214 262Z" fill="var(--aci,#fff)" opacity=".82"/><path class="lgp1" d="M214 262 C262 236 312 210 362 150" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" opacity=".35"/></svg></i>Kenrori <small>Quản trị</small></div>
+<div id="tabs"></div>
+<div class="nfoot"><a href="index.html" target="_blank" rel="noopener" title="Mở trang chính"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Xem trang chính</span></a>
+<div id="bye" hidden><span id="who" class="mu"></span><button id="l_out" type="button" title="Đăng xuất"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg><span>Đăng xuất</span></button></div></div>
+</aside>
+<main>
+<div class="ph"><h2 id="ptitle">Tổng quan</h2><span id="livechip" class="lc" hidden></span></div>
+<div id="retbar" hidden><button type="button" class="sec sm" id="ret_go">← Về trang bộ <span></span></button></div>
+
+<div class="panel" id="p-ws"><h3>Bộ truyện</h3>
+<div id="ws_home">
+<div class="wstop"><input id="ws_q" type="search" placeholder="Tìm bộ truyện theo tên" aria-label="Tìm bộ truyện"><button type="button" id="ws_new">Thêm bộ mới</button></div>
+<div class="wsf" id="ws_f"><button type="button" class="chip on" data-wf="all">Tất cả</button><button type="button" class="chip" data-wf="ln">Light Novel</button><button type="button" class="chip" data-wf="wn">Web Novel</button><button type="button" class="chip" data-wf="manga">Manga</button></div>
+<p id="ws_pk" class="wspk" hidden></p>
+<div id="ws_grid" class="wsg"></div>
+</div>
+<div id="ws_one" hidden>
+<button type="button" class="sec sm" id="ws_back">← Tất cả bộ</button>
+<div class="wsh"><div class="wscv" id="ws_cvw"><img id="ws_cv" alt=""><label class="wscb">Đổi ảnh bìa<input type="file" id="ws_cvf" accept="image/*" hidden></label></div>
+<div class="wsi"><h3 id="ws_t"></h3><p class="mu" id="ws_m"></p><div class="acts"><button type="button" class="sec sm" id="ws_edit">Sửa thông tin bộ</button><a class="sbtn" id="ws_web" target="_blank" rel="noopener">Xem trên web</a></div></div></div>
+<div class="wstb"><button type="button" id="ws_addb">+ Thêm chương</button><button type="button" class="sec" id="ws_tr">Dịch chương mới</button><button type="button" class="sec" id="ws_imp">Nhập từ file</button><button type="button" class="sec" id="ws_mb" hidden>Đăng nhiều chương</button><button type="button" class="sec" id="ws_sort" title="Minh họa, Mở đầu, Chương 1, 2..., Vĩ thanh, Lời bạt">Sắp xếp tự động</button><label class="wsside" title="Ngoại truyện có tên dạng &quot;467 - Ngoại truyện...&quot;">Ngoại truyện có số: <select id="ws_side"><option value="num">Chung dãy số với chương chính</option><option value="pos">Số N là vị trí thứ N trong tập</option><option value="keep">Giữ nguyên chỗ</option></select></label><button type="button" class="sec" id="ws_auto" title="Tập mới bắt đầu ở mỗi Minh họa hoặc Mở đầu, rồi xếp lại chương trong từng tập">Tự chia tập</button><button type="button" class="sec" id="ws_fnb" title="Chuyển chú thích của các chương lấy từ Hako sang kiểu mới: số nhỏ bấm được, đúng chỗ như trên Hako">Chú thích từ Hako</button><button type="button" class="sec" id="ws_hk" title="Xếp chương theo đúng thứ tự trên Hako, dùng file xuất từ Hako (bấm dấu trang Xuất từ Hako, tích Chỉ lấy danh sách chương)">Xếp theo Hako</button><input type="file" id="ws_hkf" accept=".json,application/json" hidden><button type="button" class="sec" id="ws_tidy" title="Bỏ phần đầu lặp lại ở mọi tên chương, ví dụ &quot;Web Novel — 1 — Tên&quot; thành &quot;Chương 1: Tên&quot;">Dọn tên chương</button><button type="button" class="sec" id="ws_vc" title="Tìm lỗi chính tả trong tất cả chương chữ của bộ">Soát chính tả</button><button type="button" class="sec" id="ws_exp">Mở hết</button></div>
+<div id="ws_add"></div>
+<section class="mbx" id="ws_fnbox" hidden aria-labelledby="fnb_h"><div class="mbh"><h3 id="fnb_h">Chú thích từ Hako</h3><button type="button" class="sec sm" id="fnb_x">Đóng</button></div>
+<p class="mu">Chương lấy từ Hako bằng công cụ bản cũ có chú thích dồn thành đoạn "Chú thích: [1] ..." ở cuối chương, trong truyện không có số. Công cụ này chuyển sang kiểu mới: số nhỏ nằm đúng chỗ như trên Hako, bấm vào là đọc được. Chữ bạn đã sửa trong chương được giữ nguyên.</p>
+<ol class="fnbs"><li>Mở trang bộ truyện trên Hako, bấm dấu trang <b>Xuất từ Hako</b>, <b>không</b> tích "Chỉ lấy danh sách chương", tải file .json về (dấu trang tự dùng bản mới sau khi bạn tải bản cập nhật này lên web).</li><li>Bấm nút dưới và chọn file đó. Web so tên chương rồi cho bạn xem trước, chưa lưu gì cho tới khi bạn bấm Lưu.</li></ol>
+<div class="acts"><button type="button" id="fnb_f">Chọn file xuất từ Hako</button><button type="button" class="sec" id="fnb_old" title="Không cần file: chỉ đổi đoạn Chú thích: [1]... ở cuối chương thành danh sách chú thích kiểu mới, trong truyện vẫn chưa có số">Không có file, chỉ đổi kiểu cũ</button><input type="file" id="fnb_in" accept=".json,application/json" hidden><span class="mu" id="fnb_p" aria-live="polite"></span></div>
+<div id="fnb_res"></div></section>
+<section class="mbx" id="ws_vcbox" hidden aria-labelledby="vc_h"><div class="mbh"><h3 id="vc_h">Soát chính tả cả bộ</h3><button type="button" class="sec sm" id="vc_x">Đóng</button></div>
+<p class="mu">Đọc lần lượt các chương chữ của bộ (hoặc chỉ các chương đang tích chọn) để tìm từ viết sai vần, đặt dấu sai chỗ, lỗi hay gặp như "có lẻ", "suy nghỉ", "nghành", và lỗi dấu câu. Chưa sửa gì trên web cho tới khi bạn mở chương ra sửa và bấm Lưu.</p>
+<div class="acts"><button type="button" id="vc_go">Bắt đầu soát</button><button type="button" class="sec" id="vc_stop" hidden>Dừng</button><span class="mu" id="vc_prog" aria-live="polite"></span></div>
+<div id="vc_res"></div></section>
+<section class="mbx" id="ws_mbox" hidden aria-labelledby="mb_h"><div class="mbh"><h3 id="mb_h">Đăng nhiều chương manga một lượt</h3><button type="button" class="sec sm" id="mb_x">Đóng</button></div>
+<p class="mu">Chọn một file .zip (hoặc .cbz) chứa nhiều thư mục, mỗi thư mục là một chương. Cũng chọn được nhiều file .zip cùng lúc (mỗi file một chương), hoặc chọn thẳng một thư mục trên máy. Trang trong mỗi chương được xếp theo tên file. Thư mục có chữ "Vol 2" hay "Tập 2" sẽ tự gán vào tập đó. Chỉ đăng truyện bạn tự dịch hoặc đã được nhóm dịch đồng ý.</p>
+<div class="acts mbpick"><label class="sec stkup">Chọn file .zip<input type="file" id="mb_zip" accept=".zip,.cbz" multiple hidden></label><label class="sec stkup">Chọn thư mục<input type="file" id="mb_dir" webkitdirectory multiple hidden></label><span class="mu" id="mb_src"></span></div>
+<div id="mb_list"></div>
+<div class="g2 mbopt" id="mb_opt" hidden><div><label for="mb_date">Ngày đăng</label><input id="mb_date" type="date"></div><div><label class="ck" style="margin-top:28px"><input type="checkbox" id="mb_cz" checked> Nén ảnh trước khi tải lên (nhẹ hơn, đọc nhanh hơn)</label></div></div>
+<div class="acts" id="mb_act" hidden><button type="button" id="mb_go">Đăng các chương đã chọn</button><button type="button" class="sec" id="mb_stop" hidden>Dừng sau chương này</button><span class="mu" id="mb_sum"></span></div>
+</section>
+<p class="mu wshint">Thay đổi thứ tự, chia tập hay gỡ chương chỉ được lưu khi bạn bấm <b>Lưu thay đổi</b>. Bấm vào số thứ tự để chuyển chương tới vị trí khác, bấm <b>✂ Tách tập</b> để bắt đầu tập mới từ chương đó.</p>
+<div id="ws_list"></div>
+<div class="wsdock"><div id="ws_sel" class="wsbar" hidden><span id="ws_cnt"></span><input id="ws_vol" list="ws_vols" placeholder="Tên tập" aria-label="Tên tập"><datalist id="ws_vols"></datalist><button type="button" id="ws_set" class="sec">Gán vào tập</button><button type="button" id="ws_unset" class="sec">Bỏ khỏi tập</button><button type="button" id="ws_rm" class="dng">Gỡ</button><button type="button" id="ws_none" class="sec">Bỏ chọn</button></div>
+<div id="ws_dirty" class="wsbar dirty" hidden><span>Có thay đổi chưa lưu</span><button type="button" id="ws_save">Lưu thay đổi</button><button type="button" id="ws_undo" class="sec">Hoàn tác</button></div></div>
+</div>
+</div>
+
+<div class="panel" id="p-dash"><h3>Tổng quan</h3><div id="dash"></div></div>
+
+<form class="panel" id="p-series"><h3>Thông tin bộ</h3><p class="mu">Điền thông tin bộ. Lưu xong sẽ mở trang của bộ để bạn đăng chương.</p>
+<section class="mtbox" aria-labelledby="mt_h"><h4 id="mt_h">Lấy thông tin tự động</h4><p class="mu">Dán link bộ truyện trên AniList, MyAnimeList, MangaDex, Syosetu hoặc NovelUpdates, hay gõ tên truyện để tìm trên AniList. Web điền sẵn tên gốc, tên khác, tác giả, họa sĩ, thể loại, quốc gia, tóm tắt và ảnh bìa. Bạn xem lại rồi mới bấm Lưu.</p>
+<div class="mtrow"><input id="mt_q" placeholder="https://anilist.co/manga/... hoặc tên truyện" autocomplete="off"><button type="button" id="mt_go">Lấy thông tin</button></div>
+<div class="mtopt"><label class="ck"><input type="checkbox" id="mt_over"> Ghi đè cả ô đã có nội dung</label><label class="mtfn" for="mt_fn">Tên hàm trên Supabase <input id="mt_fn" placeholder="meta" spellcheck="false" autocomplete="off"></label><label class="ck"><input type="checkbox" id="mt_ai" checked> Dịch tóm tắt sang tiếng Việt bằng AI (nếu đã cài dịch tự động)</label></div>
+<div id="mt_res"></div><input id="mt_cover" hidden></section>
+<div class="sf"><div><label class="cvl">Ảnh bìa</label><div class="cvbox"><img id="s_prev" alt="" hidden><span id="s_ph">Bấm để chọn ảnh bìa</span><input id="s_cover" type="file" accept="image/*" aria-label="Chọn ảnh bìa"></div><p class="mu" style="margin-top:6px">Ảnh tự được thu nhỏ khi lưu.</p></div>
+<div><div class="g2">
+<div><label for="s_kind">Loại</label><select id="s_kind"><option value="novel">Light Novel</option><option value="webnovel">Web Novel</option><option value="manga">Manga</option></select></div>
+<div><label for="s_country">Quốc gia</label><select id="s_country"><option value="">Chưa chọn (tự đoán theo tên gốc)</option><option value="jp">Nhật Bản</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="vn">Việt Nam</option><option value="us">Mỹ</option><option value="gb">Anh</option><option value="other">Khác</option></select></div>
+<div><label for="s_age">Giới hạn tuổi</label><select id="s_age"><option value="">Tự động theo thể loại</option><option value="0">Mọi lứa tuổi (tắt cảnh báo)</option><option value="13">13+ (chỉ hiện nhãn)</option><option value="16">16+ (hỏi xác nhận)</option><option value="18">18+ (hỏi xác nhận, làm mờ bìa)</option></select></div>
+<div><label for="s_status">Tình trạng</label><select id="s_status"><option>Đang dịch</option><option>Hoàn thành</option><option>Tạm ngưng</option><option>Sắp ra mắt</option></select></div>
+<div class="full"><label class="ck" style="margin-top:6px"><input type="checkbox" id="s_feat"> Đưa lên khối nổi bật ở trang chủ <small>(nếu không chọn bộ nào, trang chủ tự lấy các bộ mới cập nhật)</small></label></div>
+<div class="full"><label for="s_title">Tên truyện</label><input id="s_title" required></div>
+<div class="full"><label for="s_orig">Tên gốc <small>(không bắt buộc)</small></label><input id="s_orig" placeholder="勇者召喚に巻き込まれたけど…"></div>
+<div class="full"><label for="s_alts">Tên khác <small>(mỗi dòng một tên: romaji, tiếng Anh, viết tắt...)</small></label><textarea id="s_alts" style="min-height:64px"></textarea></div>
+<div><label for="s_author_in">Tác giả <small>(nhiều người thì thêm từng người)</small></label><input id="s_author" class="pchip-src"></div>
+<div><label for="s_artist_in">Họa sĩ minh họa <small>(không bắt buộc, thêm được nhiều người)</small></label><input id="s_artist" class="pchip-src"></div>
+<div class="full"><label for="s_src">Link tác phẩm gốc hoặc trang tác giả <small>(không bắt buộc, hiện ở mục Tác phẩm gốc)</small></label><input id="s_src" placeholder="https://..."></div>
+<div class="full"><label for="s_team">Nhóm thực hiện <small>(mỗi dòng một người: Vai trò | Tên - Nhóm (chương từ - đến). Vai trò và nhóm không bắt buộc. Ví dụ: Dịch | Kenrori - Hako Translation (1 - 189), hoặc SharonGI (269 - hiện tại))</small></label><textarea id="s_team" style="min-height:70px" placeholder="Dịch | Kenrori&#10;Biên tập | ...&#10;Làm ảnh | ..."></textarea></div>
+<div><label for="s_prog">Tiến độ <small>(không bắt buộc)</small></label><input id="s_prog" placeholder="Đã dịch 2/14 tập"></div>
+<div><label for="s_sched">Lịch ra chương <small>(không bắt buộc)</small></label><input id="s_sched" placeholder="Thứ 7 hàng tuần"></div>
+<div class="full"><label for="rel_q">Bản khác của bộ này <small>(cùng tác phẩm ở dạng Manga, Light Novel hoặc Web Novel; liên kết tự gắn cả hai chiều)</small></label><div class="relbox"><div id="rel_list" class="pchips"><div class="relpick" id="rel_pick"><input id="rel_q" placeholder="+ Thêm bản khác: gõ tên để tìm" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="rel_pop"><div id="rel_pop" class="relpop" role="listbox" hidden></div></div></div></div><input id="s_rel" hidden></div>
+<div class="full"><label for="s_genres">Thể loại <small>(bấm để chọn, hoặc gõ thêm, cách nhau bằng dấu phẩy)</small></label><div id="g_chips"></div><input id="s_genres"></div>
+<div class="full"><label for="s_desc">Tóm tắt</label><textarea id="s_desc"></textarea></div>
+<div class="full"><label for="s_slug">Đường dẫn <small>(slug, để trống sẽ tự tạo từ tên)</small></label><input id="s_slug"></div>
+</div>
+<div class="acts"><button>Lưu bộ truyện</button><button type="button" class="sec" id="s_new">Làm trống để tạo bộ mới</button></div></div></div></form>
+
+<form class="panel" id="p-chap"><h3>Thêm chương</h3><p class="mu">Đăng chương đã dịch sẵn vào bộ này. Muốn dịch ngay trên trang, bấm Dịch chương mới. Nội dung đang nhập được tự lưu nháp trên máy này.</p><p class="chdr" id="c_dr" hidden></p>
+<div class="g2"><div class="full" hidden><label for="c_ser">Bộ truyện</label><select id="c_ser"></select></div>
+<div class="full" id="c_typew"><label>Loại chương</label><div class="segr"><label><input type="radio" name="c_type" value="text" checked> Chương chữ</label><label><input type="radio" name="c_type" value="img"> Minh họa <small>(bộ ảnh minh họa của tập)</small></label></div></div>
+<div class="full"><label for="c_title">Tên chương</label><input id="c_title" placeholder="Chương 12: ..."></div>
+<div><label for="c_vol">Tập <small>(để trống nếu không chia tập)</small></label><input id="c_vol" list="c_vols" placeholder="Tập 1"><datalist id="c_vols"></datalist></div>
+<div><label for="c_date">Ngày đăng</label><input id="c_date" type="date"></div></div>
+<div id="c_novel"><label for="c_text">Nội dung <small>(dán vào, hoặc chọn file .txt bên dưới)</small></label><textarea id="c_text" style="min-height:260px"></textarea><div class="insw"><button type="button" class="sec sm" data-insimg="c_text">Chèn ảnh minh họa vào đoạn này</button><small class="mu">Đặt con trỏ ở chỗ muốn chèn rồi bấm nút. Ảnh hiện thành dòng [img:...], thêm chú thích bằng [img:...|chú thích].</small></div><input id="c_file" type="file" accept=".txt" style="margin-top:8px"></div>
+<div id="c_manga"><label for="c_imgs"><span id="c_imgl">Ảnh các trang</span> <small>(chọn nhiều ảnh, tự xếp theo tên file)</small></label><input id="c_imgs" type="file" accept="image/*" multiple><label class="ck" id="c_firstw"><input type="checkbox" id="c_first" checked> Đặt ở đầu tập <small>(trước các chương chữ của tập đó)</small></label><label class="ck"><input type="checkbox" id="c_cz" checked> Nén ảnh trước khi đăng <small>(WebP, rộng tối đa 1400px; ảnh nào nén không nhỏ hơn thì giữ nguyên)</small></label></div>
+<div class="acts"><button>Đăng chương</button><button type="button" class="sec" id="c_pv">Xem trước</button></div></form>
+
+<div class="panel" id="p-tr"><h3>Dịch chương</h3><p class="mu">Dán bản gốc bên trái, dịch tay hoặc dịch tự động sang bên phải, soát lại rồi đăng. Bản nháp tự lưu trên máy này.</p>
+<div class="g4"><div><label for="t_ser">Đăng vào bộ</label><select id="t_ser" disabled></select></div><div><label for="t_title">Tên chương</label><input id="t_title" placeholder="Chương 1: ..."></div>
+<div><label for="t_vol">Tập</label><input id="t_vol" list="t_vols"><datalist id="t_vols"></datalist></div><div><label for="t_date">Ngày</label><input id="t_date" type="date"></div></div>
+<details id="t_set"><summary>Cài đặt dịch, bảng tên riêng và ghi chú</summary>
+<div class="g2"><div><label for="t_src">Ngôn ngữ gốc</label><select id="t_src"><option>tiếng Nhật</option><option>tiếng Anh</option><option>tiếng Trung</option><option>tiếng Hàn</option></select></div>
+<div><label for="t_genre">Thể loại <small>(quyết định văn phong và xưng hô)</small></label><select id="t_genre"><option value="auto">Tự nhận theo nội dung</option><option value="ln">Light novel học đường, romcom, đời thường</option><option value="isekai">Isekai, fantasy</option><option value="tienhiep">Tiên hiệp, huyền huyễn, kiếm hiệp, cổ đại</option><option value="dothi">Đô thị, ngôn tình hiện đại</option><option value="litrpg">Web novel tiếng Anh (litRPG, hệ thống)</option></select></div>
+<div><label for="t_dlg">Lời thoại</label><select id="t_dlg"><option value="quote">Trong ngoặc kép: "Chào cậu."</option><option value="dash">Gạch đầu dòng: – Chào cậu.</option></select></div>
+<div><label for="t_hon">Hậu tố tên tiếng Nhật</label><select id="t_hon"><option value="keep3">Giữ -senpai, -sama, -chan; bỏ -san, -kun</option><option value="keep">Giữ tất cả (-san, -kun...)</option><option value="drop">Bỏ tất cả</option></select></div>
+<div><label for="t_mode">Tốc độ</label><select id="t_mode"><option value="fast">Nhanh: chia phần lớn, dịch 3 phần cùng lúc</option><option value="careful">Kỹ: dịch lần lượt, nối mạch từng phần</option></select></div>
+<div><label for="t_style">Yêu cầu thêm về văn phong <small>(không bắt buộc)</small></label><input id="t_style" placeholder="Ví dụ: giọng hài hước, giữ từ chửi ở mức nhẹ"></div>
+<div class="full"><label class="ck"><input type="checkbox" id="t_bon" checked> Đọc trước cả chương để chốt nhân vật, xưng hô và tên mới rồi mới dịch <small>(khuyên dùng, thêm khoảng 10 giây)</small></label>
+<label class="ck"><input type="checkbox" id="t_pol2"> Trau chuốt lần 2 sau khi dịch <small>(mượt hơn nhưng chậm gấp đôi và tốn gấp đôi lượt gọi)</small></label></div></div>
+<h4>Dịch vụ AI</h4><p class="mu">Thêm một hoặc nhiều dịch vụ. Công cụ dùng dịch vụ đầu tiên đang bật; dịch vụ nào lỗi hoặc hết hạn mức thì tự chuyển sang dịch vụ kế tiếp. Key được mã hóa bằng PIN và chỉ lưu trên máy này.</p>
+<div id="pv_list" class="lst"></div>
+<div class="pvadd"><div class="g2">
+<div><label for="pv_type">Thêm dịch vụ</label><select id="pv_type"><option value="gemini">Google Gemini (có gói miễn phí)</option><option value="anthropic">Anthropic Claude</option><option value="openai">OpenAI</option><option value="groq">Groq (có gói miễn phí)</option><option value="openrouter">OpenRouter (nhiều model, có model miễn phí)</option><option value="custom">Dịch vụ khác tương thích OpenAI (DeepSeek, xAI, Ollama...)</option></select></div>
+<div><label for="pv_model">Model <small>(dán API key bên dưới là web tự lấy danh sách model)</small></label><select id="pv_msel" hidden aria-label="Chọn model"></select><input id="pv_model" list="pv_models" autocomplete="off" placeholder="Tên model"><datalist id="pv_models"></datalist><small class="pvmst" id="pv_mst" aria-live="polite"></small></div><div class="full mu" id="pv_free" style="margin-top:6px"></div>
+<div class="full" id="pv_urlw" hidden><label for="pv_url">Địa chỉ API <small>(phần trước /chat/completions)</small></label><input id="pv_url" placeholder="https://api.deepseek.com/v1"></div>
+<div class="full"><label for="pv_key">API key <small id="pv_hint"></small></label><input id="pv_key" type="password" autocomplete="off"></div></div>
+<div class="acts"><button type="button" id="pv_add">Lưu dịch vụ</button><span class="pvmsg" id="pv_msg" role="status" aria-live="polite"></span></div></div>
+<h4>Bảng tên riêng và ghi chú của bộ này</h4>
+<label for="t_gl">Bảng tên riêng <small>(mỗi dòng: gốc = bản dịch)</small></label><textarea id="t_gl" placeholder="アリス = Alice&#10;魔王 = Ma Vương"></textarea>
+<label for="t_notes">Ghi chú cho AI <small>(xưng hô, giọng nhân vật, thuật ngữ; được đưa vào mọi yêu cầu dịch của bộ này)</small></label><textarea id="t_notes" placeholder="Alice gọi nhân vật chính là anh, xưng em.&#10;Ma Vương nói giọng cổ, xưng ta, gọi người khác là ngươi."></textarea>
+<div class="acts"><button type="button" id="gl_push">Lưu bảng tên và ghi chú lên repo</button><button type="button" id="gl_pull" class="sec">Lấy từ repo</button></div>
+<p class="mu" style="margin-top:10px">Bảng tên và ghi chú lưu trong file glossary.json của repo, dùng chung giữa các máy. Repo công khai thì file này cũng công khai.</p></details>
+<details id="t_bw" class="tbw" open hidden><summary>Phân tích chương <small class="mu">(AI tự tạo trước khi dịch; bạn sửa được, mọi phần sẽ dịch theo ghi chú này)</small></summary><textarea id="t_brief" placeholder="Thể loại, giọng kể, nhân vật, xưng hô, thuật ngữ mới"></textarea><div class="acts"><button type="button" class="trb sec sm" id="t_bnew">Phân tích lại</button><button type="button" class="trb sec sm" id="t_badd">Thêm tên mới vào bảng tên</button></div></details>
+<div class="trgrid"><div><label for="t_in">Bản gốc <span class="mu" id="t_sc"></span></label><textarea id="t_in" class="trta" placeholder="Dán nội dung gốc, mỗi đoạn một dòng"></textarea></div>
+<div><label for="t_out">Bản dịch <span class="mu" id="t_oc"></span></label><textarea id="t_out" class="trta" placeholder="Bản dịch tiếng Việt"></textarea></div></div>
+<div id="t_rv" hidden><div class="rvh"><span id="t_rvs" class="mu"></span><label><input type="checkbox" id="t_only"> Chỉ hiện dòng cần chú ý</label></div><div id="t_rows"></div></div>
+<p class="mu" id="t_prog"></p>
+<div class="trbar"><button type="button" id="t_all" class="trb">Dịch tất cả</button><button type="button" id="t_resume" class="trb sec">Dịch tiếp</button><button type="button" id="t_sel" class="trb sec">Dịch đoạn bôi đen</button><button type="button" class="trb sec" data-insimg="t_out" title="Đặt con trỏ trong ô bản dịch ở chỗ muốn chèn">Chèn ảnh</button><button type="button" id="t_polish" class="trb sec" title="Bôi đen một đoạn trong ô bản dịch, hoặc không bôi đen để trau chuốt cả bài">Trau chuốt</button><button type="button" id="t_view" class="trb sec">Đối chiếu</button><button type="button" id="t_stop" class="dng" hidden>Dừng</button>
+<button type="button" id="t_join" class="trb sec">Nối dòng gốc</button><button type="button" id="t_apply" class="trb sec">Áp dụng bảng tên</button><button type="button" id="t_clear" class="trb dng">Xóa nháp</button><span class="sp"></span><button type="button" id="t_pv" class="trb sec">Xem trước</button><button type="button" id="t_pub" class="trb">Đăng chương lên web</button></div></div>
+
+<div class="panel" id="p-imp"><h3>Nhập từ file</h3><p class="mu">Tải lên cả tập trong một file EPUB, Word, PDF hoặc văn bản, công cụ tự chia thành từng chương theo tiêu đề hoặc theo các dòng như "Chương 1", "Tập 2". Bạn xem lại danh sách, sửa tên, bỏ chọn phần thừa rồi mới đăng.</p>
+<details class="hkbox" id="hk"><summary>Chuyển chương bạn đã đăng trên Hako (docln.net, ln.hako.vn)</summary>
+<p class="mu">Chỉ dùng cho bản dịch của bạn hoặc nhóm bạn, hoặc bản dịch nhóm dịch đã cho phép đăng lại. Web của bạn không tự vào Hako lấy được, nên bạn chạy một dấu trang nhỏ ngay trên trang Hako. Nó lấy chậm rãi từng chương rồi lưu thành một file để nhập vào đây.</p>
+<ol class="hkst"><li>Kéo nút này lên thanh dấu trang của trình duyệt (bấm Ctrl+Shift+B nếu chưa thấy thanh dấu trang): <a id="hk_bm" class="hkbm" href="#" draggable="true">Xuất từ Hako</a></li>
+<li>Mở trang bộ truyện trên Hako (trang có danh sách tập và chương), rồi bấm dấu trang <b>Xuất từ Hako</b> vừa tạo.</li>
+<li>Ở góc màn hình hiện bảng nhỏ: chọn tập, tích ô xác nhận bản dịch, bấm <b>Bắt đầu</b>. Mỗi chương mất khoảng 2 giây. Xong thì trình duyệt tải về file <code>hako-....json</code>.</li>
+<li>Quay lại đây, chọn bộ truyện ở ô <b>Nhập vào bộ</b>, chọn file đó ở ô bên dưới, rồi bấm <b>Đọc và chia chương</b>.</li></ol>
+<p class="mu">Không kéo được? <button type="button" class="sec sm" id="hk_copy">Sao chép mã</button> rồi trên trang Hako bấm F12, mở thẻ Console, dán vào và bấm Enter (Chrome sẽ bắt gõ <code>allow pasting</code> lần đầu).</p></details>
+<div class="g2"><div class="full"><label for="i_ser">Nhập vào bộ</label><select id="i_ser" disabled></select></div>
+<div><label for="i_file">File .epub, .docx, .pdf, .txt, .md hoặc file xuất từ Hako (.json) <small>(chọn được nhiều file, mỗi file một tập; PDF nên đọc soát lại sau khi nhập)</small></label><input id="i_file" type="file" multiple accept=".json,application/json,.epub,.docx,.pdf,.txt,.md,text/plain,application/epub+zip,application/pdf"><div class="idir" id="i_drop"><button type="button" class="sec sm" id="i_dirb">Chọn cả thư mục</button><input type="file" id="i_dir" webkitdirectory multiple hidden><span class="mu" id="i_dirn">hoặc kéo thả thư mục vào đây. Mỗi thư mục con (Vol1, Vol2, Tập 8.5…) thành một tập; ảnh trong thư mục thành chương Minh họa của tập đó.</span><button type="button" class="lnk" id="i_dirx" hidden>Bỏ thư mục</button></div></div>
+<div><label for="i_url">Hoặc link Google Docs</label><input id="i_url" placeholder="https://docs.google.com/document/d/..."></div>
+<div class="full"><label for="i_vol">Tập <small>(để trống để tự nhận từ tên file, ví dụ "Youjitsu Tập 2.docx", hoặc từ trang đầu file)</small></label><input id="i_vol" placeholder="Tự nhận"></div>
+<label class="ck full"><input type="checkbox" id="i_tidy" checked> Dọn tên chương: bỏ phần đầu lặp lại ở mọi chương và viết số chương rõ ràng (ví dụ "Web Novel — 1 — Dị giới yên bình" thành "Chương 1: Dị giới yên bình")</label>
+<div class="full"><label for="i_paste">Hoặc dán toàn bộ nội dung <small>(mở Google Docs, Ctrl+A, Ctrl+C rồi dán vào đây)</small></label><textarea id="i_paste" style="min-height:90px"></textarea></div></div>
+<details id="i_opt"><summary>Cách chia chương</summary><div class="g2">
+<div><label for="i_mode">Chia theo</label><select id="i_mode"><option value="auto">Tự nhận (khuyên dùng)</option><option value="h">Tiêu đề trong Word (Heading)</option><option value="kw">Dòng bắt đầu bằng từ khóa</option></select></div>
+<div><label for="i_date">Ngày đăng</label><input id="i_date" type="date"></div>
+<div class="full"><label for="i_kw">Từ khóa mở đầu chương <small>(cách nhau bằng dấu phẩy)</small></label><input id="i_kw" value="Chương, Chapter, Chap, Hồi, Phần, Mở đầu, Lời mở đầu, Prologue, Epilogue, Vĩ thanh, Lời bạt, Lời tác giả, Afterword, Ngoại truyện, Phụ lục, Minh họa, Illustrations"></div>
+<div class="full"><label for="i_vkw">Từ khóa tập <small>(dòng như "Tập 2" sẽ được dùng làm tên tập, không thành chương)</small></label><input id="i_vkw" value="Tập, Volume, Vol, Quyển"></div></div>
+<label class="ck"><input type="checkbox" id="i_resort"> Sau khi đăng, tự sắp xếp lại toàn bộ chương của bộ (Minh họa, Mở đầu, Chương 1, 2...)</label>
+<label class="ck"><input type="checkbox" id="i_dup" checked> Bỏ qua chương trùng tên (và trùng tập) đã có trong bộ</label>
+<label class="ck"><input type="checkbox" id="i_cz" checked> Nén ảnh minh họa trong file trước khi đăng</label></details>
+<div class="acts"><button type="button" id="i_go">Đọc và chia chương</button></div>
+<div id="i_res" hidden><h4 id="i_sum"></h4><p class="mu" id="i_note"></p>
+<div class="acts" style="margin-top:6px"><button type="button" class="sec sm" id="i_all">Chọn tất cả</button><button type="button" class="sec sm" id="i_none">Bỏ chọn tất cả</button><button type="button" class="sec sm" id="i_sort" title="Minh họa, Mở đầu, Chương 1, 2, 3..., Vĩ thanh, Lời bạt">Sắp xếp</button><button type="button" class="sec sm" id="i_mrg" title="Nối các phần đã chọn thành một chương (khi web chia nhầm)">Gộp mục đã chọn</button><button type="button" class="sec sm" id="i_vc" title="Tìm lỗi chính tả trong các chương vừa nhập">Soát chính tả</button><span class="isv"><input id="i_bulk" list="i_vols" placeholder="Tên tập"><datalist id="i_vols"></datalist><button type="button" class="sec sm" id="i_bulkgo">Gán tập cho mục đã chọn</button></span></div>
+<div class="itr"><div class="itrh"><b>Dịch cả tập bằng AI</b><span class="mu" id="i_trsum"></span></div>
+<p class="mu">Dịch lần lượt các chương đã chọn bằng dịch vụ AI trong mục Dịch chương, dùng chung bảng tên riêng và ghi chú của bộ. Ảnh minh họa giữ nguyên chỗ. Dịch xong vẫn xem và sửa từng chương trước khi đăng.</p>
+<div class="g2"><div><label for="i_tsrc">Ngôn ngữ gốc</label><select id="i_tsrc"></select></div><div><label for="i_tgen">Thể loại</label><select id="i_tgen"></select></div></div>
+<label class="ck"><input type="checkbox" id="i_tbr" checked> Đọc trước từng chương để chốt nhân vật và xưng hô, tự thêm tên mới vào bảng tên <small>(chậm hơn một chút nhưng cả tập dùng tên thống nhất)</small></label>
+<div class="acts"><button type="button" id="i_tgo">Dịch các chương đã chọn</button><button type="button" class="sec" id="i_tstop" hidden>Dừng</button><button type="button" class="sec" id="i_tundo" hidden>Bỏ bản dịch, về bản gốc</button></div>
+<p class="mu itp" id="i_tprog" aria-live="polite"></p></div>
+<div id="i_list" class="ilist"></div>
+<div class="acts"><button type="button" id="i_pub">Đăng các chương đã chọn</button></div></div></div>
+
+<form class="panel" id="p-proj"><h3>Tiện ích</h3><p class="mu">Công cụ, trang web, phần mềm hay ho bạn muốn giới thiệu cho người đọc, kể cả thứ bạn tự làm. Thêm mới ở đây, hoặc bấm Sửa ở danh sách ngay bên dưới để chỉnh mục có sẵn.</p>
+<div class="g2"><div class="full"><label for="j_title">Tên</label><input id="j_title" placeholder="Ví dụ: Calibre"></div>
+<div><label for="j_type">Loại</label><input id="j_type" list="j_types" placeholder="Phần mềm, Trang web..."><datalist id="j_types"><option>Phần mềm</option><option>Trang web</option><option>Tiện ích trình duyệt</option><option>Ứng dụng điện thoại</option><option>Công cụ dịch</option><option>Userscript</option><option>Mod game</option><option>Font chữ</option><option>Khác</option></datalist></div>
+<div><label for="j_price">Giá</label><select id="j_price"><option value="">Không ghi</option><option>Miễn phí</option><option>Có bản miễn phí</option><option>Trả phí</option></select></div>
+<div class="full"><label>Dùng được trên</label><div class="chips" id="j_plat" role="group" aria-label="Nền tảng"></div></div>
+<div class="full"><label for="j_desc">Nó là gì <small>(một hai câu)</small></label><textarea id="j_desc" placeholder="Phần mềm quản lý và chuyển đổi sách điện tử, đọc được EPUB, MOBI, PDF."></textarea></div>
+<div class="full"><label for="j_why">Vì sao nên dùng <small>(cảm nhận của bạn, không bắt buộc)</small></label><textarea id="j_why" placeholder="Mình dùng để đổi file EPUB sang định dạng đọc trên Kindle, chỉ mất vài giây."></textarea></div>
+<div class="full"><label for="j_links">Nút liên kết <small>(mỗi dòng: Tên nút | https://link)</small></label><textarea id="j_links" placeholder="Trang chủ | https://calibre-ebook.com&#10;Tải về | https://calibre-ebook.com/download"></textarea></div>
+<div class="full"><label for="j_how">Hướng dẫn sử dụng <small>(không bắt buộc; dán thẳng từ Gemini hay ChatGPT được: các bước 1, 2, 3, gạch đầu dòng, **chữ đậm** và link đều tự hiện gọn trong khung hướng dẫn)</small></label><textarea id="j_how"></textarea></div>
+<div><label for="j_icon">Biểu tượng <small>(ảnh vuông, không bắt buộc)</small></label><input id="j_icon" type="file" accept="image/*"></div>
+<div><label for="j_img">Ảnh minh họa <small>(ảnh ngang, không bắt buộc)</small></label><input id="j_img" type="file" accept="image/*"></div>
+<div class="full"><label class="ck"><input type="checkbox" id="j_own"> Đây là thứ tôi tự làm (hiện nhãn "Kenrori làm", phiên bản và tình trạng)</label></div>
+<div class="jown"><label for="j_status">Tình trạng</label><select id="j_status"><option>Đang phát triển</option><option>Ổn định</option><option>Tạm dừng</option></select></div>
+<div class="jown"><label for="j_ver">Phiên bản</label><input id="j_ver" placeholder="1.0.0"></div>
+<div class="jown"><label for="j_date">Ngày cập nhật</label><input id="j_date" type="date"></div></div>
+<div class="acts"><button>Lưu tiện ích</button><button type="button" class="sec" id="j_new" hidden>Thêm mục mới thay vì sửa</button></div></form>
+
+<form class="panel" id="p-tip"><h3>Mẹo game</h3><p class="mu">Mẹo mới hiện ở đầu danh sách.</p>
+<div class="g2"><div><label for="tp_title">Tiêu đề</label><input id="tp_title"></div><div><label for="tp_game">Game</label><input id="tp_game"></div>
+<div class="full"><label for="tp_text">Nội dung</label><textarea id="tp_text" style="min-height:160px"></textarea></div>
+<div class="full"><label for="tp_img">Ảnh minh họa <small>(không bắt buộc)</small></label><input id="tp_img" type="file" accept="image/*"></div></div>
+<div class="acts"><button>Thêm mẹo</button></div></form>
+
+<form class="panel" id="p-link"><h3>Liên kết</h3>
+<div class="g2"><div><label for="l_title">Tên</label><input id="l_title"></div><div><label for="l_url">Địa chỉ</label><input id="l_url" placeholder="https://..."></div>
+<div class="full"><label for="l_desc">Mô tả</label><input id="l_desc"></div><div class="full"><label for="l_tags">Nhãn <small>(cách nhau bằng dấu phẩy)</small></label><input id="l_tags"></div></div>
+<div class="acts"><button>Thêm liên kết</button></div></form>
+
+<form class="panel" id="p-vid"><h3>Video</h3>
+<div class="g2"><div><label for="v_title">Tên bài</label><input id="v_title"></div><div><label for="v_yt">Link hoặc ID YouTube</label><input id="v_yt"></div>
+<div class="full"><label for="v_desc">Mô tả</label><input id="v_desc"></div></div>
+<div class="acts"><button>Thêm video</button></div></form>
+
+<div class="panel" id="p-dich"><div id="kdich"></div></div>
+<div class="panel" id="p-game"><h3>Tu luyện</h3><div id="gm"></div></div>
+<div class="panel" id="p-genre"><h3>Thể loại</h3><div id="gn"></div></div>
+<form class="panel" id="p-site"><h3>Cài đặt trang web</h3>
+<div class="upk"><h4 style="margin-top:0">Cập nhật web bằng gói .zip</h4><p class="mu">Khi nhận được gói cập nhật (file .zip gồm code và ảnh), chọn file đó ở đây. Trang quản trị tự đặt từng file vào đúng thư mục trên GitHub, không cần giải nén. Không bao giờ ghi đè data.json, nên truyện và cài đặt của bạn giữ nguyên.</p>
+<div class="g2"><div><label for="up_zip">Gói cập nhật (.zip)</label><input id="up_zip" type="file" accept=".zip,application/zip"></div><div class="acts" style="align-self:end"><button type="button" id="up_go">Tải lên web</button></div></div></div>
+<h4>Thông báo đầu trang</h4><p class="mu">Để trống nội dung để tắt thông báo.</p>
+<div class="g2"><div><label for="a_text">Nội dung</label><input id="a_text" placeholder="Ví dụ: Đã ra Tập 3!"></div><div><label for="a_url">Link <small>(không bắt buộc)</small></label><input id="a_url" placeholder="https://..."></div></div>
+<h4>Giới thiệu và liên hệ</h4>
+<div class="g2"><div><label for="b_name">Tên nhóm dịch</label><input id="b_name"></div><div><label for="b_dc">Link Discord</label><input id="b_dc" placeholder="https://discord.gg/..."></div>
+<div class="full"><label for="b_rep">Link báo lỗi chương <small>(hiện ở cuối mỗi chương; để trống sẽ dùng link Discord)</small></label><input id="b_rep" placeholder="https://discord.gg/... hoặc link một kênh, một form"></div>
+<div class="full"><label for="b_intro">Giới thiệu nhóm</label><textarea id="b_intro"></textarea></div>
+<div class="full"><label for="b_ct">Nguồn liên hệ <small>(mỗi dòng: Tên | link hoặc email)</small></label><textarea id="b_ct" placeholder="Facebook | https://facebook.com/...&#10;Email | ten@mail.com"></textarea></div></div>
+<h4>Supabase</h4><p class="mu">Nơi lưu bình luận ẩn danh (và khu Sáng tác nếu bạn bật). Tạo project miễn phí tại supabase.com, chạy file binh-luan.sql trong SQL Editor, rồi dán 2 giá trị dưới đây (nút Connect trong project). Chỉ dùng key loại "publishable" (hoặc "anon"), tuyệt đối không dùng key "secret" hay "service_role".</p>
+<div class="g2"><div><label for="sb_url">Project URL</label><input id="sb_url" placeholder="https://abcxyz.supabase.co"></div><div><label for="sb_key">Publishable key</label><input id="sb_key" placeholder="sb_publishable_..."></div></div>
+<h4>Bình luận</h4><label for="cm_mode">Kiểu bình luận</label><select id="cm_mode"><option value="anon">Ẩn danh: chỉ cần nhập tên, có biểu cảm và GIF (cần Supabase ở trên)</option><option value="giscus">Giscus: người đọc đăng nhập GitHub</option><option value="off">Tắt bình luận</option></select>
+<div class="g2"><div class="full"><label for="gp_key">GIPHY API key <small>(không bắt buộc; có key thì người đọc tìm được GIF ngay trong khung bình luận. Lấy miễn phí tại developers.giphy.com. Không có key người đọc vẫn dán được link GIF.)</small></label><input id="gp_key" placeholder="Để trống nếu không dùng"></div></div>
+<details class="gsx"><summary>Giscus (chỉ khi chọn kiểu Giscus)</summary><p class="mu">Lấy 4 giá trị tại giscus.app.</p>
+<div class="g2"><div><label for="g_repo">Repo <small>(tên-người-dùng/tên-repo)</small></label><input id="g_repo"></div><div><label for="g_rid">Repo ID</label><input id="g_rid"></div>
+<div><label for="g_cat">Tên danh mục</label><input id="g_cat"></div><div><label for="g_cid">Category ID</label><input id="g_cid"></div></div></details>
+<h4>Phông chữ cho danh hiệu</h4><p class="mu">Có sẵn 4 phông. Bạn thêm được phông từ Google Fonts (gõ đúng tên, ví dụ Pattaya, Lobster, Dancing Script, Bungee) hoặc tải file phông của mình (WOFF2, WOFF, TTF, OTF, tối đa 2 MB). Nên chọn phông có hỗ trợ tiếng Việt, nếu không dấu sẽ hiện bằng phông khác. Phông thêm ở đây sẽ có trong ô "Phông chữ" khi sửa danh hiệu.</p>
+<div id="fn_list" class="fnl"></div>
+<div class="g2"><div><label for="fn_g">Tên phông trên Google Fonts</label><input id="fn_g" placeholder="Ví dụ: Pattaya"></div><div class="acts" style="align-self:end"><button type="button" class="sec" id="fn_gadd">Thêm từ Google Fonts</button><label class="sec stkup">Tải file phông<input type="file" id="fn_file" accept=".woff2,.woff,.ttf,.otf" hidden></label></div></div>
+<h4>Báo chương mới lên Discord</h4><p class="mu">Mỗi lần bạn đăng chương (thêm chương, dịch chương, nhập cả tập), web tự gửi tin vào kênh Discord của nhóm, có bìa và link tới chương. Link webhook được khóa bằng mã PIN và chỉ lưu trên máy này, không đưa lên web. Lấy link trong Discord: Cài đặt kênh &gt; Tích hợp &gt; Webhook &gt; Webhook mới &gt; Sao chép URL Webhook.</p>
+<div class="dcbox"><p>Trạng thái: <b id="dc_st" class="dcst">Chưa cài</b></p><label for="dc_url">Link webhook</label><input id="dc_url" name="dc-webhook-link" type="url" inputmode="url" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false"><p class="dcerr" id="dc_err" role="alert" hidden></p>
+<label class="ck"><input type="checkbox" id="dc_on" checked> Tự báo khi đăng chương</label><label class="ck"><input type="checkbox" id="dc_all"> Nhắc @everyone trong tin báo</label>
+<div class="acts"><button type="button" id="dc_save">Lưu webhook</button><button type="button" class="sec" id="dc_test" disabled>Gửi tin thử</button><button type="button" class="sec dng" id="dc_del" disabled>Xóa</button></div></div>
+<h4>Cảnh báo độ tuổi theo thể loại</h4><p class="mu">Mỗi dòng một thể loại và số tuổi, ví dụ <code>Ecchi: 16</code>. Bộ nào có thể loại trong danh sách sẽ tự hiện nhãn và hỏi xác nhận tuổi trước khi đọc (16 trở lên). Ở từng bộ, ô "Giới hạn tuổi" có thể nâng lên hoặc tắt hẳn cảnh báo.</p><textarea id="agetags" style="min-height:96px" placeholder="Ecchi: 16"></textarea>
+<h4>Mục trên menu</h4><label class="ck"><input type="checkbox" id="vid_on"> Hiện mục Video Vietsub <small>(tắt thì mục này ẩn khỏi menu và kết quả tìm kiếm; video đã đăng vẫn còn, bật lại là hiện)</small></label>
+<label class="ck"><input type="checkbox" id="tips_on"> Hiện mục Mẹo game <small>(đang tắt, Blog thay chỗ trên menu. Mẹo đã đăng vẫn còn, link cũ vẫn mở được, bật lại là hiện)</small></label>
+<label class="ck"><input type="checkbox" id="blog_on" checked> Hiện mục Blog <small>(nơi ai có tài khoản cũng đăng được bài. Cần chạy file blog.sql trong Supabase một lần. Tắt thì mục này ẩn, bài đã đăng vẫn còn)</small></label>
+<label class="ck"><input type="checkbox" id="tts_cloud"> Giọng HoaiMy cho Nghe truyện <small>(giọng nữ tự nhiên của Microsoft, tạo trên máy chủ, người nghe cần đăng nhập. Phải cài trước theo file nghe-truyen-azure.md. Không bật thì web vẫn có giọng nữ chạy trên máy người đọc)</small></label>
+<h4>Cách hiện tên</h4><label class="ck"><input type="checkbox" id="tcap"> Viết hoa chữ cái đầu mỗi chữ trong tên truyện và tên chương <small>(ví dụ "cô gái bên cửa sổ" thành "Cô Gái Bên Cửa Sổ". Khi bật, mỗi lần bạn lưu, tên mới nhập cũng tự được viết hoa)</small></label>
+<div class="acts"><button type="button" class="sec" id="tcap_go">Viết hoa tất cả tên đã lưu ngay</button></div>
+<h4>Khu Sáng tác</h4><label class="ck"><input type="checkbox" id="st_on"> Bật khu Sáng tác: người đọc tạo tài khoản và tự đăng truyện của mình <small>(cần chạy thêm file supabase-setup.sql)</small></label>
+<div class="g2"><div class="full"><label for="st_rules">Nội quy Sáng tác <small>(mỗi dòng một điều; để trống để dùng nội quy mặc định)</small></label><textarea id="st_rules" style="min-height:120px"></textarea></div></div>
+<h4>Kiểm duyệt bình luận</h4><p class="mu">Đặt mật khẩu kiểm duyệt trong Supabase (xem đầu file binh-luan.sql), rồi nhập vào đây. Mật khẩu chỉ lưu trên máy này, không đưa lên web. Khi đã lưu, trên web bạn thấy nút Ẩn, Xóa và Chặn dưới mỗi bình luận.</p>
+<div class="g2"><div><label for="cm_pw">Mật khẩu kiểm duyệt</label><input id="cm_pw" type="password" autocomplete="off"></div><div class="acts" style="align-self:end"><button type="button" class="sec" id="cm_pwgo">Kiểm tra và lưu trên máy này</button><button type="button" class="sec" id="cm_pwx">Xóa khỏi máy này</button></div></div>
+<h4>Emote cho bình luận</h4><p class="mu">Mỗi bộ emote là một tab trong khung bình luận, giống Discord. Chỉ dùng emote do nhóm tự làm hoặc được phép dùng.</p>
+<details class="stkg" id="stk_add"><summary>Thêm emote <small>(từ Discord, tải ảnh từ máy, hoặc bộ có sẵn)</small></summary><div><b>Lấy emote từ server Discord</b><p class="mu" style="margin:4px 0 8px">Trong Discord, gõ dấu \ ngay trước emote rồi gửi, ví dụ <code>\:meo_cuoi:</code>, Discord sẽ hiện mã dạng &lt;:meo_cuoi:123456789&gt;. Gửi nhiều emote trong một tin nhắn, sao chép cả tin nhắn rồi dán vào đây. Dán link ảnh cdn.discordapp.com/emojis/... cũng được.</p>
+<textarea id="dc_in" placeholder="<:meo_cuoi:123456789012345678> <a:meo_nhay:234567890123456789>" style="min-height:70px"></textarea></div>
+<div class="g2"><div><label for="stk_g">Tên bộ emote</label><input id="stk_g" list="stk_gs" placeholder="Ví dụ: Discord Kenrori"><datalist id="stk_gs"></datalist></div><div class="acts" style="align-self:end"><button type="button" class="sec" id="dc_go">Lấy emote từ mã Discord</button><label class="sec stkup">Tải ảnh từ máy<input type="file" id="stk_in" accept="image/gif,image/png,image/webp,image/jpeg" multiple hidden></label></div></div>
+<div class="acts" style="margin-top:4px"><button type="button" class="sec" id="kemo_go">Thêm bộ emote Kenrori có sẵn (12 emote)</button></div></details>
+<div id="stk_list"></div>
+<h4>Trợ lý ở góc web</h4><p class="mu">Cô trợ lý nhỏ đứng ở góc dưới bên phải: trò chuyện, tìm và gợi ý truyện, chỉ cách dùng web, kể chuyện cười, chơi trò chơi nhỏ. Người đọc thay đồ được cho cô ấy, và tự thu nhỏ nếu thấy vướng.</p>
+<label class="ck"><input type="checkbox" id="kk_on"> Hiện trợ lý ở góc web</label>
+<div class="g2"><div><label for="kk_name">Tên trợ lý</label><input id="kk_name" maxlength="20" placeholder="Kiku"></div>
+<div><label class="ck kkai"><input type="checkbox" id="kk_ai"> Trả lời bằng AI cho người đã đăng nhập <small>(không bắt buộc, cần cài thêm theo file kiku-ai.md)</small></label></div></div>
+<h4>Bộ đồ thêm cho trợ lý</h4><p class="mu">Có sẵn 6 bộ. Muốn thêm bộ khác (đồng phục học sinh, áo dài, kimono...), hãy tạo ảnh nhân vật mặc bộ đó, nền trong suốt (PNG), tốt nhất là cùng dáng đứng với ảnh gốc, rồi tải lên đây.</p>
+<div class="g2"><div><label for="kko_n">Tên bộ đồ</label><input id="kko_n" maxlength="30" placeholder="Ví dụ: Áo dài Tết"></div><div><label for="kko_f">Ảnh <small>(PNG nền trong suốt, dưới 3 MB)</small></label><input id="kko_f" type="file" accept="image/png,image/webp"></div>
+<div class="full"><label class="ck"><input type="checkbox" id="kko_acc"> Cùng dáng đứng với ảnh gốc <small>(cho phép đội mũ, tai mèo, vòng hoa)</small></label></div></div>
+<div class="acts"><button type="button" class="sec" id="kko_go">Thêm bộ đồ</button></div>
+<div id="kko_list" class="kkol"></div>
+<h4>Thống kê lượt xem (GoatCounter)</h4><p class="mu">Đăng ký miễn phí tại goatcounter.com, rồi nhập mã trang của bạn (phần đứng trước .goatcounter.com). Để trống để tắt. Lượt xem trên máy đã đăng nhập quản trị không được tính.</p>
+<label for="gc_code">Mã GoatCounter <small>(tên trang GoatCounter của bạn, ví dụ kenrori; dán cả đoạn &lt;script&gt; cũng được, web tự lấy ra)</small></label><input id="gc_code" placeholder="kenrori" autocomplete="off" spellcheck="false">
+<h4>Địa chỉ web cho RSS</h4><label for="w_url">Để trống nếu dùng địa chỉ github.io mặc định</label><input id="w_url" placeholder="https://username.github.io/kho-game/">
+<div class="acts"><button>Lưu cài đặt</button></div></form>
+
+<form class="panel" id="p-vol"><h3>Tập và bìa tập</h3><p class="mu" id="v_info"></p>
+<div class="vcbox"><h4 style="margin-top:0">Bìa từng tập</h4><div id="vc_list" class="vcl"></div>
+<div class="g2"><div><label for="vc_vol">Tập</label><select id="vc_vol"></select></div><div><label for="vc_file">Ảnh bìa tập</label><input id="vc_file" type="file" accept="image/*"></div></div>
+<div class="acts"><button type="button" id="vc_save">Lưu bìa tập</button></div></div>
+<h4>Gán chương vào tập</h4>
+<div class="vauto"><div><b>Tự chia tập</b><p class="mu">Bắt đầu tập mới mỗi khi gặp Minh họa hoặc Mở đầu sau chương thường, hoặc khi số chương quay về 1. Bạn xem trước rồi mới lưu.</p></div><button type="button" id="v_auto" class="sec">Tự chia tập</button></div>
+<p class="mu vhint">Hoặc gán tay: bấm vào tên tập để mở danh sách, tích ô cạnh tên tập để chọn cả tập. Giữ Shift khi bấm để chọn một dải chương.</p>
+<div class="vtools">Từ chương <input id="v_from" type="number" min="1"> đến <input id="v_to" type="number" min="1"><button type="button" id="v_range" class="sec">Chọn khoảng</button><button type="button" id="v_none" class="sec">Bỏ chọn</button><button type="button" id="v_exp" class="sec">Mở hết</button></div>
+<div id="v_list"></div>
+<div class="vbar"><span id="v_cnt">Chưa chọn chương nào</span><input id="v_name" list="v_vols" placeholder="Tên tập, ví dụ Tập 2" aria-label="Tên tập"><datalist id="v_vols"></datalist><button>Gán vào tập</button><button type="button" id="v_clear" class="sec" title="Bỏ các chương đã chọn ra khỏi tập">Bỏ khỏi tập</button><button type="button" id="v_cancel" class="sec">Xong</button></div></form>
+
+<form class="panel" id="p-edit"><h3>Sửa chương</h3><p class="mu" id="e_info"></p>
+<div class="g2"><div class="full"><label for="e_title">Tên chương</label><input id="e_title"></div><div><label for="e_vol">Tập <small>(để trống nếu không chia tập)</small></label><input id="e_vol"></div><div><label for="e_date">Ngày đăng</label><input id="e_date" type="date"></div></div>
+<div id="e_novel"><label for="e_text">Nội dung</label><textarea id="e_text" style="min-height:360px"></textarea><div class="insw"><button type="button" class="sec sm" data-insimg="e_text">Chèn ảnh minh họa vào đoạn này</button><small class="mu">Đặt con trỏ ở chỗ muốn chèn rồi bấm nút. Muốn bỏ ảnh, xóa dòng [img:...] đó.</small></div></div>
+<div id="e_imgw" hidden><label>Ảnh trong chương <small>(dùng ← → để đổi thứ tự, ✕ để bỏ ảnh; ảnh mới được thêm vào cuối)</small></label><div id="e_imgs" class="eimgs"></div>
+<label for="e_add">Thêm ảnh</label><input id="e_add" type="file" accept="image/*" multiple><label class="ck"><input type="checkbox" id="e_cz" checked> Nén ảnh mới trước khi đăng</label></div>
+<p class="mu" id="e_mn" hidden>Ảnh bị bỏ chỉ không hiện trên web nữa, file vẫn còn trong repo.</p>
+<div class="acts"><button>Lưu thay đổi</button><button type="button" class="sec" id="e_pv">Xem trước</button><button type="button" id="e_cancel" class="sec">Hủy</button></div></form>
+
+<div class="panel" id="p-hist"><h3>Dung lượng và lịch sử</h3>
+<section class="szs"><div class="szt"><h4>Dung lượng trang web</h4><button type="button" class="sec sm" id="sz_re">Tính lại</button></div><div id="sz"></div></section>
+<section class="r2s" id="r2s"><div class="szt"><h4>Kho ảnh Cloudflare R2</h4><span id="r2_st" class="r2st"></span></div>
+<p class="mu">Đưa ảnh chương manga và chương ảnh minh họa sang Cloudflare R2: miễn phí 10 GB và không tính tiền lượt tải. Chữ, ảnh bìa và mọi thứ khác vẫn ở GitHub như cũ.</p>
+<details id="r2_how" class="r2how"><summary>Cách cài (làm một lần, khoảng 10 phút)</summary>
+<ol>
+<li>Vào <b>dash.cloudflare.com</b>, mở <b>R2 Object Storage</b>, bấm <b>Create bucket</b>. Đặt tên kho, ví dụ <code>kenrori-anh</code>, để vị trí Automatic, rồi bấm Create.</li>
+<li>Trong kho vừa tạo, vào thẻ <b>Settings</b>, tìm mục <b>Public Development URL</b> (có nơi ghi <b>R2.dev subdomain</b>), bấm <b>Enable</b> và gõ <code>allow</code> để xác nhận. Chép địa chỉ dạng <code>https://pub-….r2.dev</code> vào ô <b>Địa chỉ công khai</b> bên dưới.</li>
+<li>Vẫn trong <b>Settings</b>, tìm mục <b>CORS Policy</b>, bấm <b>Add</b> (hoặc Edit), xóa nội dung có sẵn, dán đoạn dưới đây rồi Save. Đoạn này cho phép trang quản trị ở <code id="r2_org"></code> ghi ảnh vào kho.
+<pre class="r2c" id="r2_cors"></pre><button type="button" class="sec sm" id="r2_copy">Sao chép</button></li>
+<li>Quay lại trang <b>R2 Object Storage</b>, bấm <b>Manage API tokens</b>, rồi <b>Create Account API token</b>. Chọn quyền <b>Object Read &amp; Write</b>, phạm vi <b>Apply to specific buckets only</b> và chọn đúng kho vừa tạo, rồi bấm Create. Cloudflare hiện <b>Access Key ID</b>, <b>Secret Access Key</b> và đường dẫn <b>S3 endpoint</b> (dạng <code>https://….r2.cloudflarestorage.com</code>). Chép cả ba vào các ô bên dưới. Secret chỉ hiện một lần, nên chép ngay.</li>
+<li>Bấm <b>Lưu và kiểm tra</b>. Web thử ghi một ảnh nhỏ vào kho, mở ảnh đó qua địa chỉ công khai, rồi xóa ảnh thử.</li>
+</ol>
+<p class="mu">Khóa R2 chỉ lưu trên máy này và được khóa bằng PIN, giống mã GitHub. Đăng từ máy khác thì phải dán lại khóa. Địa chỉ r2.dev hợp với lượng người đọc nhỏ như web của bạn. Khi đông người đọc hơn thì nên nối tên miền riêng vào kho.</p></details>
+<div class="g2">
+<div class="full"><label for="r2_ep">Đường dẫn S3 (S3 endpoint) <small>dạng https://….r2.cloudflarestorage.com, hoặc chỉ Account ID</small></label><input id="r2_ep" autocomplete="off" spellcheck="false"></div>
+<div><label for="r2_bk">Tên kho ảnh (bucket)</label><input id="r2_bk" autocomplete="off" spellcheck="false" placeholder="kenrori-anh"></div>
+<div><label for="r2_pub">Địa chỉ công khai</label><input id="r2_pub" autocomplete="off" spellcheck="false" placeholder="https://pub-….r2.dev"></div>
+<div><label for="r2_kid">Access Key ID</label><input id="r2_kid" autocomplete="off" spellcheck="false"></div>
+<div><label for="r2_sec">Secret Access Key</label><input id="r2_sec" type="password" autocomplete="new-password" spellcheck="false"></div>
+</div>
+<label class="ck"><input type="checkbox" id="r2_on" checked> Ảnh chương mới đăng lên R2</label>
+<div class="acts"><button type="button" id="r2_save">Lưu và kiểm tra</button><button type="button" class="sec" id="r2_del" hidden>Xóa khóa khỏi máy này</button></div>
+<div id="r2_mv"></div></section>
+<section class="hss"><h4>Lịch sử thay đổi</h4><p class="mu">Mỗi lần lưu trong trang quản trị là một mục ở đây. Bấm Xem thay đổi để biết lần đó đổi gì. Khôi phục về lúc này đưa danh sách truyện và cài đặt trang web về đúng lúc đó, và lấy lại file chương, ảnh đã bị dọn. Khôi phục cũng là một lần lưu mới, nên luôn quay lại được.</p>
+<div id="hs" class="hsl"></div><div class="acts"><button type="button" class="sec" id="hs_more" hidden>Xem thêm</button></div></section></div>
+<div class="panel" id="p-man"><h3>Quản lý</h3><p class="mu">Gỡ một mục chỉ ẩn nó khỏi web, file ảnh và chương vẫn còn trong repo.</p>
+<input class="msearch" id="m_q" type="search" placeholder="Lọc theo tên truyện, mẹo, tiện ích..."><div id="manage"></div>
+<details class="ms" id="gtool" style="margin-top:22px"><summary><span class="mti"><b>Thể loại</b><small>Đổi tên hoặc gộp thể loại cho tất cả các bộ cùng lúc</small></span></summary><div style="padding:4px 12px 14px"><p class="mu">Gõ tên mới rồi bấm Đổi tên. Nếu tên mới trùng một thể loại có sẵn, hai thể loại sẽ được gộp làm một. Để trống tên mới và bấm Gỡ để bỏ thể loại khỏi mọi bộ.</p><div id="g_list" class="lst"></div></div></details></div>
+</main>
+</div>
+<div id="log" class="fade"></div>
+<div id="pvw" hidden role="dialog" aria-label="Xem trước chương"><div class="pvb"><div class="pvh"><b>Xem trước</b><span id="pv_note"></span><button type="button" class="sec sm" id="pv_x">Đóng</button></div><div class="pvc" id="pv_c"></div></div></div>
+<div id="iew" hidden role="dialog" aria-modal="true" aria-labelledby="ie_h"><div class="pvb"><div class="pvh"><b id="ie_h">Sửa chương trước khi đăng</b><span class="iesp"></span><button type="button" class="sec sm" id="ie_pv">Xem trước</button><button type="button" class="sec sm" id="ie_x">Hủy</button><button type="button" class="sm" id="ie_ok">Lưu thay đổi</button></div><div class="iec"><div class="iet"><input type="text" id="ie_vol" placeholder="Tập" aria-label="Tập"><input type="text" id="ie_t" placeholder="Tên chương" aria-label="Tên chương"></div><div id="ie_txw"><textarea id="ie_text" spellcheck="false" aria-label="Nội dung chương"></textarea><small class="mu" id="ie_hint">Mỗi đoạn một dòng. Dòng <code>[img:0]</code>, <code>[img:1]</code>... là chỗ đặt ảnh minh họa: giữ nguyên để giữ ảnh, xóa dòng đó để bỏ ảnh, cắt dán sang chỗ khác để dời ảnh.</small></div><div id="ie_imw" hidden><p class="mu">Bấm ✕ để bỏ ảnh, ← → để đổi thứ tự.</p><div class="ieg" id="ie_imgs"></div></div></div></div></div>
+<input type="file" id="bk_in" accept=".json,application/json" hidden>
+<script src="js/dich.js?v=20261209d"></script>
+<script src="js/vncheck.js?v=20261209d"></script>
+<script src="js/admin.js?v=20261213a5"></script>
+<script defer src="js/admin-desktop.js?v=20261213a3"></script>
+<script defer src="js/admin-mobile.js?v=20261212mob1"></script>
+<script defer src="js/admin-ui.js?v=20261213a4"></script>
+<script src="js/game.js?v=20261209d"></script>
+<script src="js/admin-game.js?v=20261213g"></script>
+</body>
+</html>
