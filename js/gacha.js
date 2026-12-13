@@ -20,7 +20,7 @@
     gate: () => `<section class="sec gcgate"><h2>Gacha</h2><p>Đăng nhập để quay waifu bằng Linh Thạch hoặc lượt miễn phí (mỗi ngày và khi đọc truyện), xây bộ sưu tập và đặt nhân vật yêu thích lên hồ sơ.</p><div class="acts"><a class="btn pri" href="#viet/dang-nhap">Đăng nhập</a><a class="btn" href="#viet/dang-ky">Tạo tài khoản</a></div></section>`
   };
   const acctOn = () => { try { return !!(window.ST && ST.acct && ST.acct()) } catch (e) { return false } };
-  let ME = null, CAT = null, COL = null, F = { g: "", r: 0, q: "", all: false, sort: "r" };
+  let ME = null, FAV = null, F = { g: "", r: 0, q: "", all: false, sort: "r" };
   const rpc = (fn, a) => K.rpc(fn, a);
   const err = e => { const m = String((e && (e.message || e.error_description)) || e || ""); return /gc_[a-z_]+|schema cache|does not exist|404/i.test(m) ? "Máy chủ chưa có hệ thống Gacha. Chủ web cần chạy file suu-tam.sql trong Supabase." : m || "Có lỗi xảy ra, hãy thử lại." };
   const stars = n => `<span class="gcs" aria-label="${n} sao">${"★".repeat(Math.min(n, 6))}</span>`;
@@ -28,20 +28,15 @@
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
   const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : ""}<span class="gcft">${c.stars ? stars(c.stars) : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span>${c.series ? `<small class="gcse" title="${esc(c.series)}">${esc(c.series)}</small>` : ""}</span></span></span></button>`;
-  const tabs = cur => `<div class="gctb" role="tablist" aria-label="Gacha">${[["", "Quay"], ["bo-suu-tap", "Bộ sưu tập"], ["xep-hang", "Xếp hạng"]].map(([h, l]) => `<a role="tab" href="#gacha${h ? "/" + h : ""}"${h === cur ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${l}</a>`).join("")}</div>`;
+  const tabs = cur => `<div class="gctb" role="tablist" aria-label="Gacha">${[["", "Quay"], ["bo-suu-tap", "Bộ sưu tập"], ["lich-su", "Lịch sử"], ["xep-hang", "Xếp hạng"]].map(([h, l]) => `<a role="tab" href="#gacha${h ? "/" + h : ""}"${h === cur ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${l}</a>`).join("")}</div>`;
   const shell = (cur, body) => { app.innerHTML = K.nav("suu-tam") + `<section class="sec gcp"><div class="gchd"><h2>Gacha</h2>${ME ? `<span class="gcbal" title="${esc(K.cur())}">${K.STONE}<b>${n0(ME.stones)}</b></span>` : ""}</div>${tabs(cur)}<div id="gcb">${body}</div></section>` };
   const price = (n, free, c) => { const cur = `${K.STONE}<b>${n0(n)}</b>`; return free ? `<span class="gcpr">${free} lượt miễn phí${n ? ` + ${cur}` : ""}</span>` : `<span class="gcpr">${cur}</span>` };
   const back = r => `<span class="gcbk r${r}" aria-hidden="true"><span class="gcbkm"><svg viewBox="0 0 48 48"><path d="M24 3 41 13v22L24 45 7 35V13z"/><path d="M24 11 34 17v14l-10 6-10-6V17z"/><path d="M19 16v16M19 24l9-8M22 22l7 10"/></svg></span></span>`;
 
   /* ---------- Trang Quay ---------- */
+  // Ba nhân vật nổi bật trên sân khấu: máy chủ chọn ngẫu nhiên trong nhóm hiếm nhất (không tải cả kho về máy)
   let FEAT = null;
-  function feature() {
-    // Ba nhân vật nổi bật trên sân khấu: lấy ngẫu nhiên trong những nhân vật hiếm nhất
-    if (!CAT || !CAT.length) return null; if (FEAT) return FEAT;
-    const top = Math.max(...CAT.map(x => x.r)), L = CAT.filter(x => x.r >= Math.min(top, 4) && okImg(x.img)), P = (L.length >= 3 ? L : CAT.filter(x => okImg(x.img))).slice();
-    for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [P[i], P[j]] = [P[j], P[i]] }
-    return FEAT = P.slice(0, 3);
-  }
+  const feature = () => FEAT;
   const stage = () => { const F = feature();
     return `<div class="gcsh" aria-hidden="true"><i class="gcry"></i>${F && F.length ? F.map((c, i) => `<span class="gcfx f${i}${F.length === 1 ? " solo" : ""}">${card(c)}</span>`).join("") : [0, 1, 2].map(i => `<span class="gcfx f${i}">${back(3 + i % 3)}</span>`).join("")}</div>` };
   function pRoll() {
@@ -60,14 +55,14 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
 <p>Điểm bộ sưu tập: mỗi nhân vật tính điểm theo độ hiếm (${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.points || [])[i])}`).join(", ")}) nhân số sao.</p></details></div>`);
     app.querySelectorAll(".gcgo").forEach(b => b.onclick = () => roll(+b.dataset.n));
     const cl = $("#gc_claim"); if (cl) cl.onclick = async () => { cl.disabled = true; try { ME = await rpc("gc_claim"); K.toast(`Đã nhận ${ME.claimed} lượt quay miễn phí`); pRoll() } catch (e) { K.toast(err(e)); cl.disabled = false } };
-    if (!CAT) rpc("gc_catalog").then(x => { CAT = x; const sh = app.querySelector(".gcsh"); if (sh && location.hash.replace(/\/$/, "") === "#gacha") sh.outerHTML = stage() }).catch(() => {});
+    if (!FEAT) rpc("gc_feature").then(x => { FEAT = x || []; const sh = app.querySelector(".gcsh"); if (sh && location.hash.replace(/\/$/, "") === "#gacha") sh.outerHTML = stage() }).catch(() => {});
   }
 
   let busy = false;
   async function roll(n) {
     if (busy) return; busy = true; app.querySelectorAll(".gcgo").forEach(b => b.disabled = true);
     let R; try { R = await rpc("gc_roll", { n, use_free: true }) } catch (e) { busy = false; app.querySelectorAll(".gcgo").forEach(b => b.disabled = false); K.toast(err(e)); return }
-    ME = R; COL = null; K.refresh && K.refresh();
+    ME = R; K.refresh && K.refresh();
     busy = false; show(R, n);
   }
 
@@ -90,31 +85,60 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
     setTimeout(() => d.querySelector("[data-skip]")?.focus(), 50);
   }
 
-  /* ---------- Bộ sưu tập ---------- */
+  /* ---------- Bộ sưu tập: tìm, lọc và chia trang trên máy chủ (gc_dex), tải thêm khi cuộn ---------- */
+  const SORTS = [["r", "Độ hiếm"], ["pop", "Phổ biến"], ["name", "Tên A-Z"], ["new", "Mới thêm"]];
+  const skel = n => Array.from({ length: n }, () => '<span class="gcc gcsk2" aria-hidden="true"><span class="gcim"><span class="gcin"></span></span></span>').join("");
   async function pCol() {
-    shell("bo-suu-tap", '<p class="empty">Đang tải...</p>');
-    try { const [c, cat] = await Promise.all([COL ? Promise.resolve(COL) : rpc("gc_collection", { uid: null }), CAT ? Promise.resolve(CAT) : rpc("gc_catalog")]); COL = c; CAT = cat } catch (e) { $("#gcb").innerHTML = `<p class="empty">${esc(err(e))}</p>`; return }
-    const own = new Map((COL.mine || []).map(x => [x.id, x])); let VIS = [];
-    const ser = [...new Set(CAT.map(x => x.series).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
-    $("#gcb").innerHTML = `<div class="gccp"><div><b id="gc_ct"></b><i class="gcbar"><i id="gc_pb"></i></i></div><div class="gcrc" id="gc_rc"></div></div><div class="gcf">${WO() ? "" : `<div class="gcseg" role="tablist" aria-label="Lọc">${[["", "Tất cả"], ["f", "Waifu"], ["m", "Husbando"]].map(([k, l]) => `<button type="button" role="tab" data-fg="${k}"${F.g === k ? ' class="on"' : ""}>${l}</button>`).join("")}</div>`}
+    shell("bo-suu-tap", "");
+    if (WO()) F.g = "";
+    $("#gcb").innerHTML = `<div class="gccp"><div><b id="gc_ct">Đang tải...</b><i class="gcbar"><i id="gc_pb"></i></i></div><div class="gcrc" id="gc_rc"></div></div>
+<div class="gcf">${WO() ? "" : `<div class="gcseg" role="tablist" aria-label="Lọc">${[["", "Tất cả"], ["f", "Waifu"], ["m", "Husbando"]].map(([k, l]) => `<button type="button" role="tab" data-fg="${k}"${F.g === k ? ' class="on"' : ""}>${l}</button>`).join("")}</div>`}
+<input type="search" id="gc_q" placeholder="Tìm tên nhân vật hoặc tên bộ" value="${esc(F.q)}" aria-label="Tìm tên nhân vật hoặc tên bộ">
 <select id="gc_r" aria-label="Độ hiếm"><option value="0">Mọi độ hiếm</option>${RN.map((_, i) => `<option value="${i + 1}"${F.r === i + 1 ? " selected" : ""}>${esc(rn(i + 1))}</option>`).join("")}</select>
-<select id="gc_s" aria-label="Bộ truyện"><option value="">Mọi bộ</option>${ser.map(s => `<option${F.s === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>
-<input type="search" id="gc_q" placeholder="Tìm tên nhân vật" value="${esc(F.q)}" aria-label="Tìm tên nhân vật">
-<label class="ck"><input type="checkbox" id="gc_all"${F.all ? " checked" : ""}> Hiện cả nhân vật chưa có</label></div><div class="gcg" id="gc_g"></div>`;
-    const draw = () => {
-      const q = F.q.trim().toLowerCase();
-      let L = (F.all ? CAT.map(x => own.get(x.id) || { ...x, lock: true }) : [...own.values()]).filter(x => (!F.g || x.g === F.g) && (!F.r || x.r === F.r) && (!F.s || x.series === F.s) && (!q || (x.name + " " + (x.alt || "") + " " + x.series).toLowerCase().includes(q)));
-      L.sort((a, b) => (!!a.lock - !!b.lock) || b.r - a.r || (b.stars || 0) - (a.stars || 0) || a.name.localeCompare(b.name, "vi"));
-      const have = CAT.filter(x => (!F.g || x.g === F.g) && (!F.s || x.series === F.s) && own.has(x.id)).length, all = CAT.filter(x => (!F.g || x.g === F.g) && (!F.s || x.series === F.s)).length;
-      $("#gc_ct").textContent = `Đã có ${n0(have)} trên ${n0(all)} nhân vật${F.s ? " của " + F.s : ""}`; $("#gc_pb").style.width = (all ? have / all * 100 : 0).toFixed(1) + "%";
-      $("#gc_rc").innerHTML = RN.map((_, i) => { const r = i + 1, a = CAT.filter(x => x.r === r && (!F.g || x.g === F.g) && (!F.s || x.series === F.s)), h = a.filter(x => own.has(x.id)).length; return a.length ? `<span class="r${r}"><em class="gcr r${r}">${esc(rn(r))}</em>${n0(h)}/${n0(a.length)}</span>` : "" }).join("");
-      VIS = L.slice(0, 600); $("#gc_g").innerHTML = L.length ? L.slice(0, 600).map(x => card(x, { lock: x.lock, fav: x.id === COL.fav })).join("") : `<p class="empty">${own.size ? "Không có nhân vật nào khớp." : 'Bạn chưa có nhân vật nào. Qua mục <a href="#gacha">Quay</a> để bắt đầu.'}</p>`;
-    };
-    if (WO()) F.g = ""; const sg = $("#gcb").querySelector(".gcseg"); if (sg) sg.onclick = e => { const b = e.target.closest("[data-fg]"); if (!b) return; F.g = b.dataset.fg; $("#gcb").querySelectorAll("[data-fg]").forEach(x => x.classList.toggle("on", x === b)); draw() };
-    $("#gc_r").onchange = e => { F.r = +e.target.value; draw() }; $("#gc_s").onchange = e => { F.s = e.target.value; draw() };
-    $("#gc_q").oninput = e => { F.q = e.target.value; draw() }; $("#gc_all").onchange = e => { F.all = e.target.checked; draw() };
-    $("#gc_g").onclick = e => { const c = e.target.closest("[data-gc]"); if (!c) return; const id = +c.dataset.gc; detail(own.get(id) || { ...CAT.find(x => x.id === id), lock: true }, VIS) };
-    draw();
+<select id="gc_so" aria-label="Sắp xếp">${SORTS.map(([k, l]) => `<option value="${k}"${F.sort === k ? " selected" : ""}>${l}</option>`).join("")}</select>
+<label class="ck"><input type="checkbox" id="gc_all"${F.all ? " checked" : ""}> Hiện cả nhân vật chưa có</label></div>
+<div class="gcg" id="gc_g">${skel(12)}</div><div class="gcmore" id="gc_more"></div>`;
+    let VIS = [], page = 0, total = 0, busy = false, gen = 0;
+    const args = pg => ({ fq: F.q.trim(), fown: F.all ? "all" : "mine", fr: F.r, fg: F.g, fser: "", fsort: F.sort, fpage: pg, fsize: 60, fstats: pg === 0 });
+    const more = () => { const m = $("#gc_more"); if (!m) return; m.innerHTML = VIS.length < total ? `<button type="button" class="btn" id="gc_mb">Xem thêm (còn ${n0(total - VIS.length)})</button>` : ""; const b = $("#gc_mb"); if (b) { b.onclick = () => load(page + 1); io && io.observe(b) } };
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) load(page + 1) }, { rootMargin: "600px" }) : null;
+    async function load(pg) {
+      if (busy && pg > 0) return; busy = true; const my = ++gen;
+      if (pg === 0) { $("#gc_g").innerHTML = skel(12); io && io.disconnect() } else { const b = $("#gc_mb"); if (b) { b.disabled = true; b.textContent = "Đang tải..." } }
+      let R; try { R = await rpc("gc_dex", args(pg)) } catch (e) { busy = false; if (my === gen) $("#gc_g").innerHTML = `<p class="empty">${esc(err(e))}</p>`; return }
+      busy = false; if (my !== gen || !$("#gc_g")) return;
+      FAV = R.fav ?? FAV; page = pg; total = R.total;
+      if (R.stats) { const S = R.stats; $("#gc_ct").textContent = `Đã có ${n0(S.have)} trên ${n0(S.total)} nhân vật`; $("#gc_pb").style.width = (S.total ? S.have / S.total * 100 : 0).toFixed(1) + "%";
+        $("#gc_rc").innerHTML = S.by.map(([t, h], i) => t ? `<span class="r${i + 1}"><em class="gcr r${i + 1}">${esc(rn(i + 1))}</em>${n0(h)}/${n0(t)}</span>` : "").join("") }
+      const L = R.items || []; VIS = pg === 0 ? L : VIS.concat(L);
+      const html = L.map(x => card(x, { lock: x.lock, fav: x.id === FAV })).join("");
+      if (pg === 0) $("#gc_g").innerHTML = html || `<p class="empty">${F.q || F.r ? "Không có nhân vật nào khớp." : F.all ? "Chưa có nhân vật nào trong vòng quay." : 'Bạn chưa có nhân vật nào. Qua mục <a href="#gacha">Quay</a> để bắt đầu.'}</p>`;
+      else $("#gc_g").insertAdjacentHTML("beforeend", html);
+      more();
+    }
+    let qt = 0; const reload = () => { page = 0; load(0) };
+    const sg = $("#gcb").querySelector(".gcseg"); if (sg) sg.onclick = e => { const b = e.target.closest("[data-fg]"); if (!b) return; F.g = b.dataset.fg; $("#gcb").querySelectorAll("[data-fg]").forEach(x => x.classList.toggle("on", x === b)); reload() };
+    $("#gc_r").onchange = e => { F.r = +e.target.value; reload() }; $("#gc_so").onchange = e => { F.sort = e.target.value; reload() };
+    $("#gc_q").oninput = e => { F.q = e.target.value; clearTimeout(qt); qt = setTimeout(reload, 350) }; $("#gc_all").onchange = e => { F.all = e.target.checked; reload() };
+    $("#gc_g").onclick = e => { const c = e.target.closest("[data-gc]"); if (!c) return; const id = +c.dataset.gc; detail(VIS.find(x => x.id === id), VIS) };
+    load(0);
+  }
+
+  /* ---------- Lịch sử quay ---------- */
+  async function pHist() {
+    shell("lich-su", `<div id="gc_h">${'<div class="gchr gcsk2"></div>'.repeat(4)}</div><div class="gcmore" id="gc_hm"></div>`);
+    let page = 0, ALL = [];
+    const row = l => { const top = Math.max(...(l.got || []).map(x => x.r), 1);
+      return `<div class="gchr t${top}"><div class="gchh"><b>Quay ${l.n}</b><span>${new Date(l.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</span><small>${l.free ? `${l.free} lượt miễn phí` : ""}${l.free && l.paid ? " + " : ""}${l.paid ? `${STONE}${n0(l.paid)}` : ""}</small></div>
+<div class="gchg">${(l.got || []).map(c => `<button type="button" class="gchc r${c.r}" data-gc="${c.id}" title="${esc(c.name)}">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<em class="gcr r${c.r}">${esc(rn(c.r))}</em>${c.new ? '<b class="gcnew">Mới</b>' : ""}</button>`).join("")}</div></div>` };
+    async function load(pg) {
+      let L; try { L = await rpc("gc_history", { fpage: pg }) } catch (e) { $("#gc_h").innerHTML = `<p class="empty">${esc(err(e))}</p>`; return }
+      if (!$("#gc_h")) return; page = pg; ALL = ALL.concat(L);
+      const html = L.map(row).join(""); if (pg === 0) $("#gc_h").innerHTML = html || '<p class="empty">Bạn chưa quay lần nào. Qua mục <a href="#gacha">Quay</a> để bắt đầu.</p>'; else $("#gc_h").insertAdjacentHTML("beforeend", html);
+      $("#gc_hm").innerHTML = L.length === 20 ? '<button type="button" class="btn" id="gc_hb">Xem cũ hơn</button>' : ""; const b = $("#gc_hb"); if (b) b.onclick = () => { b.disabled = true; load(page + 1) };
+    }
+    $("#gc_h").onclick = e => { const c = e.target.closest("[data-gc]"); if (!c) return; const all = ALL.flatMap(l => l.got || []), x = all.find(y => String(y.id) === c.dataset.gc); if (x) detail({ ...x, view: true }, null) };
+    load(0);
   }
 
   /* Cửa sổ chi tiết: nền mờ từ ảnh nhân vật, thẻ lớn nghiêng theo chuột, chữ độ hiếm chìm phía sau,
@@ -129,7 +153,7 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
     l: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
   };
   function detail(c, list, ch0) {
-    if (!c) return; const mine = c.stars && !c.lock, fav = COL && COL.fav === c.id, s = c.slug && window.DATA ? [...(DATA.novels || []), ...(DATA.manga || [])].find(x => x.slug === c.slug) : null;
+    if (!c) return; const mine = c.stars && !c.lock, fav = FAV === c.id, s = c.slug && window.DATA ? [...(DATA.novels || []), ...(DATA.manga || [])].find(x => x.slug === c.slug) : null;
     const L = (list || []).filter(Boolean), at = L.findIndex(x => x.id === c.id), many = L.length > 1 && at >= 0;
     const ms = Math.max(1, +(ME && ME.cfg && ME.cfg.max_stars) || 6), st = mine ? Math.min(c.stars, ms) : 0;
     const ref = ME && ME.cfg && ME.cfg.refund ? +ME.cfg.refund[c.r - 1] || 0 : 0;
@@ -147,8 +171,8 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
   <div class="gcdtop"><em class="gcr r${c.r}">${esc(rn(c.r))}</em><span class="gcrn">${esc(RD[c.r - 1] || "")}</span>${fav ? `<span class="gcfvb">${IC.heart}Yêu thích</span>` : ""}</div>
   <h3>${esc(c.name)}</h3>${c.alt ? `<p class="gcalt" lang="ja">${esc(c.alt)}</p>` : ""}
   ${c.series ? (s ? `<a class="gcser" href="#${(DATA.manga || []).includes(s) ? "manga" : "novel"}/${esc(s.slug)}">${IC.book}<span>${esc(c.series)}</span><small>Đọc trên web</small></a>` : `<span class="gcser">${IC.book}<span>${esc(c.series)}</span></span>`) : ""}
-  <div class="gcstw"><div class="gcbig" aria-label="${st} trên ${ms} sao">${Array.from({ length: ms }, (_, k) => `<i class="${k < st ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>
-   <p>${c.lock ? "Chưa sở hữu. Quay để có cơ hội nhận nhân vật này." : st >= ms ? `Đã đạt tối đa ${ms} sao. Trùng thêm sẽ được hoàn ${n0(ref)} ${esc(K.cur())}.` : `Trùng thêm ${ms - st} lần nữa để đạt tối đa ${ms} sao.`}</p></div>
+  ${c.view ? `<div class="gcstw"><p>Nhân vật bạn nhận được ở lần quay này. Mở <a href="#gacha/bo-suu-tap" style="color:var(--ac2)">Bộ sưu tập</a> để xem số sao, đổi ảnh và đặt yêu thích.</p></div>` : `<div class="gcstw"><div class="gcbig" aria-label="${st} trên ${ms} sao">${Array.from({ length: ms }, (_, k) => `<i class="${k < st ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>
+   <p>${c.lock ? "Chưa sở hữu. Quay để có cơ hội nhận nhân vật này." : st >= ms ? `Đã đạt tối đa ${ms} sao. Trùng thêm sẽ được hoàn ${n0(ref)} ${esc(K.cur())}.` : `Trùng thêm ${ms - st} lần nữa để đạt tối đa ${ms} sao.`}</p></div>`}
   <div class="gcchips"><span class="g${c.g}"><b>${GI[c.g] || "✦"}</b>${esc(GN[c.g] || "Khác")}</span>${mine ? `<span>${IC.copy}Đã nhận ${n0(c.copies)} lần</span>${c.at ? `<span>${IC.cal}Từ ${new Date(c.at).toLocaleDateString("vi-VN")}</span>` : ""}` : ""}</div>
   ${mine ? `<div class="gcdact"><button type="button" class="gcfvbtn${fav ? " on" : ""}" data-fv>${IC.heart}<span>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</span></button></div><p class="gcfvh">Nhân vật yêu thích hiện trên hồ sơ của bạn và ở bảng xếp hạng.</p>` : ""}
  </div>
@@ -163,6 +187,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     // Vuốt ngang trên điện thoại để chuyển nhân vật
     let sx = null; d.addEventListener("touchstart", e => { sx = e.touches[0].clientX }, { passive: true }); d.addEventListener("touchend", e => { if (sx == null || !many) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60 && !e.target.closest(".gcpk")) go(dx < 0 ? 1 : -1) });
     d.onclick = async e => {
+      if (e.target.closest("a[href]")) { off(); return } // mở trang khác thì đóng cửa sổ
       if (e.target === d || e.target.classList.contains("gcbgi") || e.target.closest("[data-x]")) return close();
       const nv = e.target.closest("[data-nav]"); if (nv) return go(+nv.dataset.nav);
       const pk = e.target.closest("[data-pic]");
@@ -172,7 +197,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
           if (fav && ME && ME.fav) ME.fav.img = c.img; d.dataset.ch = "1"; K.toast("Đã đổi ảnh của " + c.name) } catch (x) { K.toast(err(x)) }
         d.querySelectorAll("[data-pic]").forEach(x => x.disabled = false); return }
       const b = e.target.closest("[data-fv]"); if (!b) return; b.disabled = true;
-      try { ME = await rpc("gc_set_fav", { cid: fav ? null : c.id }); if (COL) COL.fav = fav ? null : c.id; K.toast(fav ? "Đã bỏ nhân vật yêu thích" : `Đã đặt ${c.name} lên hồ sơ`); d.dataset.ch = "1"; off(); detail(c, L, "1") } catch (x) { K.toast(err(x)); b.disabled = false } };
+      try { ME = await rpc("gc_set_fav", { cid: fav ? null : c.id }); FAV = fav ? null : c.id; K.toast(fav ? "Đã bỏ nhân vật yêu thích" : `Đã đặt ${c.name} lên hồ sơ`); d.dataset.ch = "1"; off(); detail(c, L, "1") } catch (x) { K.toast(err(x)); b.disabled = false } };
     // Nghiêng thẻ theo chuột cho cảm giác thẻ thật
     const tc = d.querySelector(".gcdi");
     if (!RM.matches && matchMedia("(hover:hover)").matches) { tc.onpointermove = e => { const r = tc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; tc.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg"); tc.style.setProperty("--ry", (x * 14).toFixed(2) + "deg"); tc.style.setProperty("--gx", (x * 100 + 50).toFixed(1) + "%"); tc.style.setProperty("--gy", (y * 100 + 50).toFixed(1) + "%") }; tc.onpointerleave = () => { tc.style.removeProperty("--rx"); tc.style.removeProperty("--ry") } }
@@ -192,11 +217,13 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
   async function route(a, b) {
     if (a === "suu-tam") { location.replace("#gacha" + (b ? "/" + b : "")); return } // địa chỉ cũ
     if (!acctOn()) { app.innerHTML = '<section class="sec"><p class="empty">Gacha cần bật tài khoản người đọc (Supabase) trước.</p></section>'; return }
-    if (!K.me()) { app.innerHTML = K.gate(); return }
     app.innerHTML = '<section class="sec"><p class="empty">Đang tải...</p></section>';
+    try { if (!sb) sb = await ST.client() } catch (e) { app.innerHTML = `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return } // chờ phiên đăng nhập sẵn sàng
+    if (!K.me()) { app.innerHTML = K.gate(); return }
     try { ME = await rpc("gc_me") } catch (e) { app.innerHTML = `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return }
     if (ME.cfg && ME.cfg.on === false) { app.innerHTML = '<section class="sec"><p class="empty">Gacha đang tạm đóng, bạn quay lại sau nhé.</p></section>'; return }
-    if (b === "bo-suu-tap") return pCol(); if (b === "xep-hang") return pBoard(); return pRoll();
+    FAV = ME.fav ? ME.fav.id : null;
+    if (b === "bo-suu-tap") return pCol(); if (b === "lich-su") return pHist(); if (b === "xep-hang") return pBoard(); return pRoll();
   }
 
   /* Đếm chương đã đọc cho Gacha: ở lại một chương đủ 40 giây thì tính, mỗi chương chỉ tính một lần.
@@ -405,6 +432,19 @@ a.gcser:hover{background:#ffffff1f}
 @keyframes gcdin{from{opacity:0;transform:translateX(-24px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes gcdup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .gcdt.lock .gcdx h3{background:linear-gradient(180deg,#fff,#bdb6d4);-webkit-background-clip:text;background-clip:text}
+/* ---- Khung chờ, tải thêm, lịch sử ---- */
+.gcsk2 .gcim,.gchr.gcsk2{background:linear-gradient(100deg,var(--s1) 30%,var(--s2) 50%,var(--s1) 70%) 0 0/300% 100%;animation:gcshim 1.3s linear infinite;box-shadow:none}
+.gcsk2 .gcin{background:transparent}.gchr.gcsk2{height:120px;margin-bottom:10px;border-radius:16px}
+@keyframes gcshim{to{background-position:-150% 0}}
+.gcmore{display:flex;justify-content:center;margin:18px 0 4px}.gcmore .btn{min-width:220px}
+.gchr{padding:12px 14px;margin-bottom:10px;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd);border-left:4px solid #8c95a8}
+.gchr.t2{border-left-color:#3f97ff}.gchr.t3{border-left-color:#b25cff}.gchr.t4{border-left-color:#ffb81f}.gchr.t5{border-left-color:#ff4fe6}
+.gchh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px;font-size:.88rem}.gchh span{color:var(--mu)}.gchh small{display:inline-flex;align-items:center;gap:4px;color:var(--mu)}.gchh .kst{width:15px;height:15px}
+.gchg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.gchc{all:unset;box-sizing:border-box;position:relative;cursor:pointer;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:#1a1330;padding:2px;background:var(--f1)}
+.gchc.r2{background:var(--f2)}.gchc.r3{background:var(--f3)}.gchc.r4{background:var(--f4)}.gchc.r5{background:linear-gradient(135deg,#ff5ef0,#ffd84d,#5effe6,#8f7bff)}
+.gchc img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}.gchc .gcr{position:absolute;left:4px;top:4px;font-size:.56rem;padding:1px 5px}
+.gchc .gcnew{position:absolute;right:3px;bottom:3px;font-size:.56rem;padding:1px 5px;border-radius:99px;color:#fff}.gchc:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 /* ---- Xếp hạng ---- */
 .gclb{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .gclb li{display:grid;grid-template-columns:38px 42px minmax(0,1fr) 46px auto;align-items:center;gap:12px;padding:9px 14px;border-radius:14px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd)}
@@ -426,7 +466,7 @@ a.gcser:hover{background:#ffffff1f}
  .gcg{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:10px}.gcn{font-size:.8rem;line-height:1.18}.gcse{font-size:.62rem}.gcse::before{width:8px;margin-right:4px}.gcft{padding:24px 7px 7px;gap:2px}.gcim .gcr{font-size:.64rem;padding:2px 6px;left:5px;top:5px}
  .gcdb{grid-template-columns:1fr;padding:46px 4px 40px;gap:20px}.gcdi{width:min(230px,60vw)}.gcwm{font-size:42vw;top:40%}.gcdx{align-items:center;text-align:center;gap:12px}.gcdtop,.gcchips,.gcbig,.gcdact{justify-content:center}.gcstw{align-items:center}.gcdx h3{font-size:1.6rem}.gcnav{top:auto;bottom:14px;margin:0;width:44px;height:44px}.gcnav.pv{left:14px}.gcnav.nx{right:14px}.gcdn{bottom:26px}.gcdxx{top:12px;right:12px}.gcser{max-width:92vw}.gcfvh{text-align:center}
  .gclb li{grid-template-columns:30px 34px minmax(0,1fr) 38px auto;gap:8px;padding:8px 10px}.gcrk{width:28px;height:28px}.gcfm{width:38px;height:50px}.gcav{width:34px;height:34px}
- .gcf select,.gcf input[type=search]{flex:1 1 140px}.gchd h2{font-size:1.25rem}}
+ .gcf select,.gcf input[type=search]{flex:1 1 140px}.gcf input[type=search]{flex-basis:100%}.gchg{grid-template-columns:repeat(5,minmax(0,1fr))}.gctb a{padding:8px 12px}.gchd h2{font-size:1.25rem}}
 @media(prefers-reduced-motion:reduce){.gcdt .gcdl,.gcdt .gcdx>*{opacity:1!important;animation:none!important}.gcbig i.on{animation:none!important}.gcsk,.gcry,.gcfx,.gcho,.gcc.r5 .gcim,.gcbk.r5{animation:none!important}.gcov.go .gcw,.gcov.go .gcfp,.gcov.go .gcmtr,.gcov.go .gcfl{animation:none}.gcw{opacity:1;transform:none}.gcfp{transform:none}.gcin img,.gcim,.gcgo,.gcgo::after{transition:none}}
 `;
   document.head.append(css);
