@@ -2,7 +2,7 @@
    danh hiệu trong bình luận và hồ sơ, bảng điều chỉnh thành viên cho Admin. Cần sangtac.js (tài khoản) và game.js (hiệu ứng). */
 (() => {
   const $ = s => document.querySelector(s), esc = KG.esc, app = document.getElementById("app");
-  const ROUTES = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang", "suu-tam"];
+  const ROUTES = ["tu-luyen", "cua-hang", "kho-do", "bang-xep-hang"];
   const on = () => { try { return DATA.site.game === true && !!window.ST && ST.acct() } catch (e) { return false } };
   let sb = null, S = null, ITEMS = null, ACH = null;
   const CARDS = {};
@@ -383,8 +383,8 @@ ${tryOn(it)}${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).j
   /* ---------- Khối Tu luyện trên trang hồ sơ ---------- */
   async function profile(uid, box, page) {
     if (!on() || !box) return;
-    let P; try { P = await rpc("player_profile", { uid }) } catch (e) { box.remove(); return }
-    if (!P) { box.remove(); return }
+    let P; try { P = await rpc("player_profile", { uid }) } catch (e) { box.replaceChildren(); return } // để trống, Gacha có thể thêm thẻ vào
+    if (!P) { box.replaceChildren(); return }
     CARDS[uid] = P; const eq = P.eq || {}, p = Math.min(100, (P.exp || 0) / Math.max(1, P.need) * 100);
     if (page && P.bg) page.className += " kprof " + KG.bgStyle(P.bg).split('"')[0], page.setAttribute("style", KG.bgStyle(P.bg).split('style="')[1] || "");
     if (P.banner_item && page) { const b = page.querySelector(".tgb"); if (b && !b.querySelector("img")) b.innerHTML = `<div class="kbnr ${KG.bgStyle(P.banner_item)}"></div>` } // ảnh bìa tự tải lên được ưu tiên hơn Biểu ngữ
@@ -399,7 +399,6 @@ ${tryOn(it)}${C.length ? `<ul class="kcond">${C.map(x => `<li>${esc(x)}</li>`).j
 ${P.cr ? (() => { const c = P.cr, q = c.next ? Math.min(100, (c.x - c.from) / Math.max(1, c.next - c.from) * 100) : 100; return `<div class="tgcard kcrcard"><h2>Sáng tác</h2><div class="kcrr"><span class="kcrb kcr${Math.min(c.i, 8)}">${PEN}${esc(c.n)}</span><div class="klx"><b>${n0(c.x)} Văn Khí</b><div class="kxb"><i style="width:${q.toFixed(1)}%"></i></div><small>${c.next ? `Còn ${n0(c.next - c.x)} Văn Khí để đạt ${esc(c.next_n)}` : "Đã đạt cảnh giới sáng tác cao nhất"}</small></div></div><p class="ksm">Văn Khí tăng khi đăng chương Sáng tác (từ 300 chữ) và khi người khác bình luận chương của bạn.</p></div>` })() : ""}
 ${A.length ? `<div class="tgcard kach2"><h2>Thành tựu <small>${n0(A.length)}</small></h2><ul>${A.map((a, i) => `<li${i >= SH ? " hidden" : ""}>${achIc(a.id, a.icon)}<span><b>${esc(a.name)}</b><small>Đạt ngày ${new Date(a.at).toLocaleDateString("vi-VN")}</small></span></li>`).join("")}</ul>${A.length > SH ? `<button class="lnk kmore" type="button">Xem tất cả ${n0(A.length)} thành tựu</button>` : ""}</div>` : ""}`;
     const mb = box.querySelector(".kmore"); if (mb) mb.onclick = () => { box.querySelectorAll(".kach2 li[hidden]").forEach(x => x.hidden = false); mb.remove() };
-    if (window.KGC) KGC.profileCard(uid, box, kit());
   }
 
   /* ---------- Bảng điều chỉnh thành viên (Kiểm duyệt › Tài khoản) ---------- */
@@ -455,14 +454,10 @@ ${A.length ? `<div class="tgcard kach2"><h2>Thành tựu <small>${n0(A.length)}<
   }
 
   /* ---------- Định tuyến ---------- */
-  // Bộ công cụ cho trang Sưu tầm (js/gacha.js)
-  const gcGate = () => `<section class="sec kgate">${KG.icon("crown")}<h2>Sưu tầm nhân vật</h2><p>Đăng nhập để quay nhân vật bằng ${esc(cur())} hoặc lượt miễn phí, xây bộ sưu tập và đặt nhân vật yêu thích lên hồ sơ.</p><div class="acts"><a class="btn pri" href="#viet/dang-nhap">Đăng nhập</a><a class="btn" href="#viet/dang-ky">Tạo tài khoản</a></div></section>`;
-  const kit = () => ({ rpc: (fn, a) => rpc(fn, a), nav: () => "", head, gate: gcGate, cur, STONE, me, toast: t => (window.toast ? toast(t) : alert(t)), refresh: async () => { try { set(await rpc("my_state")) } catch (e) {} } });
   async function route(a, b) {
-    if (!on()) { app.innerHTML = `<section class="sec"><p class="empty">${a === "suu-tam" ? "Khu Sưu tầm" : "Hệ thống Tu luyện"} chưa được bật.</p></section>`; return }
+    if (!on()) { app.innerHTML = `<section class="sec"><p class="empty">Hệ thống Tu luyện chưa được bật.</p></section>`; return }
     try { await client() } catch (e) { app.innerHTML = errbox(e); return }
     if (me() && !S) await boot();
-    if (a === "suu-tam") return window.KGC ? KGC.page(b, kit()) : (app.innerHTML = errbox("Chưa tải được js/gacha.js. Hãy tải thư mục js lên GitHub rồi tải lại trang."));
     if (a === "tu-luyen") return pHome(); if (a === "cua-hang") return pShop(); if (a === "kho-do") return pInv(); if (a === "bang-xep-hang") return pBoard(b);
   }
 

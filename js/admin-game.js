@@ -24,25 +24,25 @@
     const el = Q("#gm"); if (!el || el.dataset.ready) return; el.dataset.ready = 1;
     el.innerHTML = `<p class="mu">Hệ thống cấp độ, ${esc("Linh Thạch")}, danh hiệu và cửa hàng cho người đọc có tài khoản. ${window.KGA_SITE ? "Thay đổi ở đây có hiệu lực ngay cho mọi người đọc, không cần đăng lại web." : "Cần chạy <b>tu-luyen.sql</b> trong Supabase và nhập mật khẩu kiểm duyệt ở Cài đặt trang web."}</p>
 ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${data.site && data.site.game ? " checked" : ""}> Hiện hệ thống Tu luyện trên web (menu, cấp độ trong bình luận, cửa hàng)</label>`}
-<div class="gtabs" role="tablist">${[["cfg", "Cấu hình"], ["items", "Danh hiệu và vật phẩm"], ["ach", "Thành tựu"], ["buff", "Buff và sự kiện"], ["give", "Phát thưởng"], ["gc", "Sưu tầm nhân vật"], ["log", "Nhật ký"]].map(([k, l]) => `<button type="button" data-g="${k}" class="chip${k === G.tab ? " on" : ""}">${l}</button>`).join("")}</div><div id="gmb"></div>`;
+<div class="gtabs" role="tablist">${[["cfg", "Cấu hình"], ["items", "Danh hiệu và vật phẩm"], ["ach", "Thành tựu"], ["buff", "Buff và sự kiện"], ["give", "Phát thưởng"], ["log", "Nhật ký"]].map(([k, l]) => `<button type="button" data-g="${k}" class="chip${k === G.tab ? " on" : ""}">${l}</button>`).join("")}</div><div id="gmb"></div>`;
     if (Q("#gm_on")) Q("#gm_on").onchange = e => run(async () => { data.site.game = e.target.checked; await save(e.target.checked ? "Bật hệ thống Tu luyện" : "Tắt hệ thống Tu luyện"); log("✅ Đã lưu. Web cập nhật sau ít phút.") });
     el.querySelector(".gtabs").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; G.tab = b.dataset.g; QA(".gtabs .chip").forEach(x => x.classList.toggle("on", x === b)); draw() };
     draw();
   }
   async function draw() {
     const b = Q("#gmb"); b.onclick = null; b.innerHTML = '<p class="mu">Đang tải...</p>';
-    try { ({ cfg: dCfg, items: dItems, ach: dAch, buff: dBuff, give: dGive, gc: dGc, log: dLog })[G.tab](b) } catch (e) { b.innerHTML = `<p class="aerr">${esc(e.message)}</p>` }
+    try { ({ cfg: dCfg, items: dItems, ach: dAch, buff: dBuff, give: dGive, log: dLog })[G.tab](b) } catch (e) { b.innerHTML = `<p class="aerr">${esc(e.message)}</p>` }
   }
   const fail = (b, e) => { b.innerHTML = `<p class="aerr">${esc(e.message)}</p>` };
 
-  /* ---------- Sưu tầm nhân vật: thêm từ AniList, sửa độ hiếm, cấu hình vòng quay ---------- */
+  /* ---------- Gacha: thêm nhân vật từ AniList, MyAnimeList, VNDB, sửa độ hiếm, cấu hình vòng quay ---------- */
   async function GC(act, a = {}) {
     if (window.KGA_GC) return await window.KGA_GC(act, a);
     const c = sbc(); if (!/^https:\/\//.test(c.url || "") || !c.key) throw new Error("Chưa kết nối Supabase. Điền Project URL và key trong Cài đặt trang web.");
     if (!pw()) throw new Error("Chưa nhập mật khẩu kiểm duyệt. Vào Cài đặt trang web › Bình luận để nhập.");
     const r = await fetch(c.url.replace(/\/+$/, "") + "/rest/v1/rpc/gc_admin", { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify({ p: pw(), act, a }) });
     const j = await r.json().catch(() => null);
-    if (!r.ok) throw new Error(r.status === 404 ? "Máy chủ chưa có hệ thống Sưu tầm. Hãy chạy file suu-tam.sql trong Supabase." : (j && j.message) || "Supabase báo lỗi " + r.status);
+    if (!r.ok) throw new Error(r.status === 404 ? "Máy chủ chưa có hệ thống Gacha. Hãy chạy file suu-tam.sql trong Supabase." : (j && j.message) || "Supabase báo lỗi " + r.status);
     return j;
   }
   async function AL(query, variables) {
@@ -108,7 +108,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
     let R; try { R = await GC("list") } catch (e) { return fail(b, e) }
     const C = R.cfg || {}, WO = C.waifu_only !== false, CH = (R.chars || []).map(x => ({ ...x, imgs: Array.isArray(x.imgs) ? x.imgs : [] })), key = (s, i) => s + ":" + i, have = new Map(CH.filter(x => x.src_id).map(x => [key(x.src, x.src_id), x]));
     const S = ser(); let PK = null, fq = "", IMG = null;
-    b.innerHTML = `<p class="mu">Người đọc quay bằng ${esc("Linh Thạch")} hoặc lượt miễn phí (mỗi ngày và khi đọc đủ chương) ở mục <b>Sưu tầm</b> trên thanh bên của web. Hiện có ${n0(CH.filter(x => x.active).length)} nhân vật trong vòng quay, ${n0(R.players)} người đã quay ${n0(R.rolls)} lượt.</p>
+    b.innerHTML = `<p class="mu">Người đọc quay bằng ${esc("Linh Thạch")} hoặc lượt miễn phí (mỗi ngày và khi đọc đủ chương) ở mục <b>Gacha</b> trên thanh bên của web. Gacha chạy riêng, vẫn hoạt động khi Tu luyện đang tắt. Hiện có ${n0(CH.filter(x => x.active).length)} nhân vật trong vòng quay, ${n0(R.players)} người đã quay ${n0(R.rolls)} lượt.</p>
 <div class="gcpn"><h4>Thêm nhân vật</h4><p class="mu">Chọn nguồn, tìm tên bộ rồi tích nhân vật muốn thêm. Nhân vật đã có ở nguồn khác sẽ được gộp: ảnh mới thành ảnh phụ, người sở hữu tự chọn ảnh hiển thị. Ảnh lấy thẳng từ trang nguồn. Ảnh VNDB bị đánh dấu gợi cảm hoặc bạo lực sẽ tự bỏ qua.${WO ? " Đang bật chỉ quay waifu: nhân vật nam được bỏ tích sẵn. MyAnimeList không có giới tính, nhớ chọn Waifu trước khi thêm." : ""}</p>
 <div class="gcsrc" role="tablist" aria-label="Nguồn">${Object.entries(PV).map(([k, p]) => `<button type="button" role="tab" class="chip${GCV === k ? " on" : ""}" data-pv="${k}" aria-selected="${GCV === k}"><span><i class="gcd ${k}"></i>${p.n}</span><small>${p.hint}</small></button>`).join("")}</div>
 <div class="g2"><input id="gc_q" placeholder="Tên bộ, ví dụ: Zero no Tsukaima"><button type="button" class="sec" id="gc_go">Tìm trên ${PV[GCV].n}</button></div><div id="gc_sr" class="gcsr"></div><div id="gc_pk"></div></div>
@@ -116,9 +116,9 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <details><summary>Thêm thủ công một nhân vật</summary><div class="g2"><div><label>Tên</label><input id="gm_n"></div><div><label>Tên gốc <small>(không bắt buộc)</small></label><input id="gm_a"></div></div>
 <div class="g2"><div><label>Thuộc bộ</label><input id="gm_s"></div><div><label>Gắn với bộ trên web <small>(không bắt buộc)</small></label><select id="gm_sl"><option value="">Không gắn</option>${S.map(([k, s]) => `<option value="${esc(s.slug)}">${esc(s.title)}</option>`).join("")}</select></div></div>
 <div class="g2"><div><label>Giới tính</label>${gSel("f", 'id="gm_g"')}</div><div><label>Độ hiếm</label>${rSel(1, 'id="gm_r"')}</div></div><label>Địa chỉ ảnh (https)</label><input id="gm_i" placeholder="https://..."><div class="acts"><button type="button" class="" id="gm_add">Thêm nhân vật</button></div></details>
-<details><summary>Cấu hình vòng quay</summary><label class="ck"><input type="checkbox" id="gcc_on"${C.on !== false ? " checked" : ""}> Mở trang Sưu tầm</label>
+<details><summary>Cấu hình vòng quay</summary><label class="ck"><input type="checkbox" id="gcc_on"${C.on !== false ? " checked" : ""}> Mở Gacha cho người đọc</label>
 <div class="g2"><div><label>Giá quay 1 lượt</label><input type="number" min="0" id="gcc_c1" value="${+C.cost || 0}"></div><div><label>Giá quay 10 lượt</label><input type="number" min="0" id="gcc_c10" value="${+C.cost10 || 0}"></div></div>
-<div class="g2"><div><label>Lượt miễn phí mỗi ngày</label><input type="number" min="0" id="gcc_df" value="${+C.daily_free || 0}"></div><div><label>Đọc bao nhiêu chương được 1 lượt</label><input type="number" min="1" id="gcc_rp" value="${+C.read_per_roll || 5}"></div></div>
+<div class="g2"><div><label>Lượt miễn phí mỗi ngày</label><input type="number" min="0" id="gcc_df" value="${+C.daily_free || 0}"></div><div><label>Đọc bao nhiêu chương được 1 lượt</label><input type="number" min="1" id="gcc_rp" value="${+C.read_per_roll || 3}"></div></div>
 <div class="g2"><div><label>Tối đa lượt nhận từ đọc mỗi ngày</label><input type="number" min="0" id="gcc_rm" value="${+C.read_max_day || 0}"></div><div><label>Chắc chắn ra UR sau bao nhiêu lượt</label><input type="number" min="1" id="gcc_pu" value="${+C.pity_ur || 90}"></div></div>
 <label>Tỉ lệ ra mỗi độ hiếm (N, R, SR, SSR, UR), tính theo tỉ trọng</label><div class="g5">${RN.map((n, i) => `<label class="mu">${n}<input type="number" min="0" step="0.1" data-rate="${i}" value="${(C.rates || [])[i] ?? 0}"></label>`).join("")}</div>
 <label class="ck"><input type="checkbox" id="gcc_wo"${C.waifu_only !== false ? " checked" : ""}> Chỉ quay waifu (nhân vật nam không vào vòng quay)</label>
@@ -217,7 +217,7 @@ ${PK.chars.length ? "" : `<p class="mu">${PK.loading ? "Đang tải nhân vật.
     Q("#gm_add").onclick = () => run(async () => { const x = { name: Q("#gm_n").value.trim(), alt: Q("#gm_a").value.trim(), series: Q("#gm_s").value.trim(), slug: Q("#gm_sl").value, g: Q("#gm_g").value, r: +Q("#gm_r").value, img: Q("#gm_i").value.trim() };
       if (!x.name || !/^https:\/\//.test(x.img)) throw new Error("Cần có tên và địa chỉ ảnh bắt đầu bằng https://"); await GC("upsert", { chars: [x] }); log("✅ Đã thêm " + x.name); dGc(b) });
     Q("#gcc_sv").onclick = () => run(async () => { const cfg = { ...C, on: Q("#gcc_on").checked, cost: +Q("#gcc_c1").value, cost10: +Q("#gcc_c10").value, daily_free: +Q("#gcc_df").value, read_per_roll: Math.max(1, +Q("#gcc_rp").value), read_max_day: +Q("#gcc_rm").value, pity_ur: Math.max(1, +Q("#gcc_pu").value), max_stars: Math.max(1, +Q("#gcc_ms").value), ten_sr: Q("#gcc_ts").checked, waifu_only: Q("#gcc_wo").checked, rates: QA("[data-rate]", b).map(i => Math.max(0, +i.value || 0)) };
-      if (!cfg.rates.some(v => v > 0)) throw new Error("Phải có ít nhất một độ hiếm có tỉ lệ lớn hơn 0"); await GC("set_config", { cfg }); log("✅ Đã lưu cấu hình Sưu tầm.") });
+      if (!cfg.rates.some(v => v > 0)) throw new Error("Phải có ít nhất một độ hiếm có tỉ lệ lớn hơn 0"); await GC("set_config", { cfg }); log("✅ Đã lưu cấu hình Gacha.") });
   }
 
   /* ---------- Cấu hình ---------- */
@@ -562,5 +562,8 @@ ${it.kind === "bundle" ? `<label>Các món trong gói</label><div class="kgp-pic
   document.head.appendChild(css);
   const watch = (id, fn) => { const el = Q(id); if (el) new MutationObserver(() => { if (el.classList.contains("on")) fn() }).observe(el, { attributes: true, attributeFilter: ["class"] }) };
   watch("#p-game", gmOpen); watch("#p-genre", () => gnOpen(true));
-  window.KGAME = { open: gmOpen };
+  // Gacha: mục riêng trên menu quản trị, không nằm trong Tu luyện
+  const gcOpen = () => { const b = Q("#gcw"); if (b) dGc(b).catch(e => { b.innerHTML = `<p class="aerr">${esc(e.message)}</p>` }) };
+  watch("#p-gacha", gcOpen);
+  window.KGAME = { open: gmOpen, gacha: gcOpen };
 })();

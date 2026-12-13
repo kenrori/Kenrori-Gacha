@@ -1,5 +1,5 @@
-/* Kenrori: Sưu tầm nhân vật. Quay gacha cá nhân bằng Linh Thạch, bộ sưu tập, bảng xếp hạng,
-   nhân vật yêu thích trên hồ sơ. Trang riêng #suu-tam (mục Sưu tầm trên thanh bên), dùng hàm gc_* trên Supabase (suu-tam.sql). */
+/* Kenrori: Gacha. Quay waifu bằng Linh Thạch hoặc lượt miễn phí, bộ sưu tập, bảng xếp hạng, nhân vật yêu thích trên hồ sơ.
+   Chạy độc lập với Tu luyện: trang riêng #gacha, tự đếm chương đã đọc, chỉ cần tài khoản (js/sangtac.js) và các hàm gc_* trên Supabase (suu-tam.sql). */
 (() => {
   const $ = s => document.querySelector(s), app = document.getElementById("app");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -7,16 +7,29 @@
   const okImg = u => /^https:\/\/[^\s"'<>]+$/.test(String(u || ""));
   const RN = ["N", "R", "SR", "SSR", "UR"], GN = { f: "Waifu", m: "Husbando", x: "Khác" };
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
-  let K = null, ME = null, CAT = null, COL = null, F = { g: "", r: 0, q: "", all: false, sort: "r" };
+  // Đá Linh Thạch: tự mang gradient riêng để hiện đúng màu cả khi Tu luyện tắt
+  const STONE = '<svg class="kst" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="kgcst" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#c4fcff"/><stop offset=".45" stop-color="#7a8cff"/><stop offset="1" stop-color="#c25cff"/></linearGradient></defs><path d="M12 1.5 19.5 7.5 17 20 12 22.5 7 20 4.5 7.5z" fill="url(#kgcst)"/><path d="M12 1.5 9 7.5h6z" fill="#ffffff66"/><path d="M4.5 7.5h15M12 1.5 9 7.5l3 15 3-15z" fill="none" stroke="#ffffffa8" stroke-width=".8" stroke-linejoin="round"/></svg>';
+  let sb = null;
+  const K = {
+    me: () => (window.ST && ST.me && ST.me()) || null,
+    rpc: async (fn, a) => { if (!sb) sb = await ST.client(); const r = await sb.rpc(fn, a || {}); if (r.error) throw r.error; return r.data },
+    cur: () => (window.KGP && KGP.state && KGP.state() && KGP.state().cfg && KGP.state().cfg.currency) || "Linh Thạch",
+    STONE, nav: () => "",
+    toast: t => (window.toast ? toast(t) : alert(t)),
+    refresh: () => { if (window.KGP && KGP.refresh) KGP.refresh() },
+    gate: () => `<section class="sec gcgate"><h2>Gacha</h2><p>Đăng nhập để quay waifu bằng Linh Thạch hoặc lượt miễn phí (mỗi ngày và khi đọc truyện), xây bộ sưu tập và đặt nhân vật yêu thích lên hồ sơ.</p><div class="acts"><a class="btn pri" href="#viet/dang-nhap">Đăng nhập</a><a class="btn" href="#viet/dang-ky">Tạo tài khoản</a></div></section>`
+  };
+  const acctOn = () => { try { return !!(window.ST && ST.acct && ST.acct()) } catch (e) { return false } };
+  let ME = null, CAT = null, COL = null, F = { g: "", r: 0, q: "", all: false, sort: "r" };
   const rpc = (fn, a) => K.rpc(fn, a);
-  const err = e => { const m = String((e && (e.message || e.error_description)) || e || ""); return /gc_[a-z_]+|schema cache|does not exist|404/i.test(m) ? "Máy chủ chưa có hệ thống Sưu tầm. Chủ web cần chạy file suu-tam.sql trong Supabase." : m || "Có lỗi xảy ra, hãy thử lại." };
+  const err = e => { const m = String((e && (e.message || e.error_description)) || e || ""); return /gc_[a-z_]+|schema cache|does not exist|404/i.test(m) ? "Máy chủ chưa có hệ thống Gacha. Chủ web cần chạy file suu-tam.sql trong Supabase." : m || "Có lỗi xảy ra, hãy thử lại." };
   const stars = n => `<span class="gcs" aria-label="${n} sao">${"★".repeat(Math.min(n, 6))}</span>`;
   const WO = () => !ME || !ME.cfg || ME.cfg.waifu_only !== false; // chỉ quay waifu
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
   const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rn(c.r))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim"><span class="gcin">${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr">${esc(rn(c.r))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : ""}<span class="gcft">${c.stars ? stars(c.stars) : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span>${c.series ? `<small class="gcse" title="${esc(c.series)}">${esc(c.series)}</small>` : ""}</span></span></span></button>`;
-  const tabs = cur => `<div class="gctb" role="tablist" aria-label="Sưu tầm">${[["", "Quay"], ["bo-suu-tap", "Bộ sưu tập"], ["xep-hang", "Xếp hạng"]].map(([h, l]) => `<a role="tab" href="#suu-tam${h ? "/" + h : ""}"${h === cur ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${l}</a>`).join("")}</div>`;
-  const shell = (cur, body) => { app.innerHTML = K.nav("suu-tam") + `<section class="sec gcp"><div class="gchd"><h2>Sưu tầm nhân vật</h2>${ME ? `<span class="gcbal" title="${esc(K.cur())}">${K.STONE}<b>${n0(ME.stones)}</b></span>` : ""}</div>${tabs(cur)}<div id="gcb">${body}</div></section>` };
+  const tabs = cur => `<div class="gctb" role="tablist" aria-label="Gacha">${[["", "Quay"], ["bo-suu-tap", "Bộ sưu tập"], ["xep-hang", "Xếp hạng"]].map(([h, l]) => `<a role="tab" href="#gacha${h ? "/" + h : ""}"${h === cur ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${l}</a>`).join("")}</div>`;
+  const shell = (cur, body) => { app.innerHTML = K.nav("suu-tam") + `<section class="sec gcp"><div class="gchd"><h2>Gacha</h2>${ME ? `<span class="gcbal" title="${esc(K.cur())}">${K.STONE}<b>${n0(ME.stones)}</b></span>` : ""}</div>${tabs(cur)}<div id="gcb">${body}</div></section>` };
   const price = (n, free, c) => { const cur = `${K.STONE}<b>${n0(n)}</b>`; return free ? `<span class="gcpr">${free} lượt miễn phí${n ? ` + ${cur}` : ""}</span>` : `<span class="gcpr">${cur}</span>` };
   const back = r => `<span class="gcbk r${r}" aria-hidden="true"><span class="gcbkm"><svg viewBox="0 0 48 48"><path d="M24 3 41 13v22L24 45 7 35V13z"/><path d="M24 11 34 17v14l-10 6-10-6V17z"/><path d="M19 16v16M19 24l9-8M22 22l7 10"/></svg></span></span>`;
 
@@ -47,7 +60,7 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
 <p>Điểm bộ sưu tập: mỗi nhân vật tính điểm theo độ hiếm (${RN.map((_, i) => `${esc(rn(i + 1))} ${n0((c.points || [])[i])}`).join(", ")}) nhân số sao.</p></details></div>`);
     app.querySelectorAll(".gcgo").forEach(b => b.onclick = () => roll(+b.dataset.n));
     const cl = $("#gc_claim"); if (cl) cl.onclick = async () => { cl.disabled = true; try { ME = await rpc("gc_claim"); K.toast(`Đã nhận ${ME.claimed} lượt quay miễn phí`); pRoll() } catch (e) { K.toast(err(e)); cl.disabled = false } };
-    if (!CAT) rpc("gc_catalog").then(x => { CAT = x; const sh = app.querySelector(".gcsh"); if (sh && location.hash.replace(/\/$/, "") === "#suu-tam") sh.outerHTML = stage() }).catch(() => {});
+    if (!CAT) rpc("gc_catalog").then(x => { CAT = x; const sh = app.querySelector(".gcsh"); if (sh && location.hash.replace(/\/$/, "") === "#gacha") sh.outerHTML = stage() }).catch(() => {});
   }
 
   let busy = false;
@@ -70,7 +83,7 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
     document.body.append(d); document.body.classList.add("gcopen");
     let tm = 0; const fin = () => { clearTimeout(tm); d.classList.add("done") };
     if (RM.matches) fin(); else { requestAnimationFrame(() => d.classList.add("go")); tm = setTimeout(fin, END * 1000) }
-    const close = () => { clearTimeout(tm); d.remove(); document.body.classList.remove("gcopen"); document.removeEventListener("keydown", key); if (location.hash.startsWith("#suu-tam")) pRoll() };
+    const close = () => { clearTimeout(tm); d.remove(); document.body.classList.remove("gcopen"); document.removeEventListener("keydown", key); if (location.hash.startsWith("#gacha")) pRoll() };
     const key = e => { if (e.key === "Escape") close() };
     document.addEventListener("keydown", key);
     d.onclick = e => { if (e.target.closest("[data-x]")) close(); else if (e.target.closest("[data-skip]")) fin(); else if (e.target.closest("[data-again]")) { close(); roll(n) } else { const c = e.target.closest("[data-gc]"); if (c && d.classList.contains("done")) detail(G.find(x => String(x.id) === c.dataset.gc), G.filter((x, k) => G.findIndex(y => y.id === x.id) === k)); else if (!d.classList.contains("done")) fin() } };
@@ -95,7 +108,7 @@ ${free > 0 ? `<p class="gcfree"><i aria-hidden="true">✦</i> Bạn có <b>${n0(
       const have = CAT.filter(x => (!F.g || x.g === F.g) && (!F.s || x.series === F.s) && own.has(x.id)).length, all = CAT.filter(x => (!F.g || x.g === F.g) && (!F.s || x.series === F.s)).length;
       $("#gc_ct").textContent = `Đã có ${n0(have)} trên ${n0(all)} nhân vật${F.s ? " của " + F.s : ""}`; $("#gc_pb").style.width = (all ? have / all * 100 : 0).toFixed(1) + "%";
       $("#gc_rc").innerHTML = RN.map((_, i) => { const r = i + 1, a = CAT.filter(x => x.r === r && (!F.g || x.g === F.g) && (!F.s || x.series === F.s)), h = a.filter(x => own.has(x.id)).length; return a.length ? `<span class="r${r}"><em class="gcr r${r}">${esc(rn(r))}</em>${n0(h)}/${n0(a.length)}</span>` : "" }).join("");
-      VIS = L.slice(0, 600); $("#gc_g").innerHTML = L.length ? L.slice(0, 600).map(x => card(x, { lock: x.lock, fav: x.id === COL.fav })).join("") : `<p class="empty">${own.size ? "Không có nhân vật nào khớp." : 'Bạn chưa có nhân vật nào. Qua mục <a href="#suu-tam">Quay</a> để bắt đầu.'}</p>`;
+      VIS = L.slice(0, 600); $("#gc_g").innerHTML = L.length ? L.slice(0, 600).map(x => card(x, { lock: x.lock, fav: x.id === COL.fav })).join("") : `<p class="empty">${own.size ? "Không có nhân vật nào khớp." : 'Bạn chưa có nhân vật nào. Qua mục <a href="#gacha">Quay</a> để bắt đầu.'}</p>`;
     };
     if (WO()) F.g = ""; const sg = $("#gcb").querySelector(".gcseg"); if (sg) sg.onclick = e => { const b = e.target.closest("[data-fg]"); if (!b) return; F.g = b.dataset.fg; $("#gcb").querySelectorAll("[data-fg]").forEach(x => x.classList.toggle("on", x === b)); draw() };
     $("#gc_r").onchange = e => { F.r = +e.target.value; draw() }; $("#gc_s").onchange = e => { F.s = e.target.value; draw() };
@@ -143,7 +156,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
     document.body.append(d); document.body.classList.add("gcopen");
     requestAnimationFrame(() => d.classList.add("in"));
     const off = () => { d.remove(); window.removeEventListener("keydown", key, true); document.body.classList.remove("gcopen") };
-    const close = () => { off(); if (document.querySelector(".gcrv")) document.body.classList.add("gcopen"); if (d.dataset.ch && location.hash.startsWith("#suu-tam/bo-suu-tap")) pCol() };
+    const close = () => { off(); if (document.querySelector(".gcrv")) document.body.classList.add("gcopen"); if (d.dataset.ch && location.hash.startsWith("#gacha/bo-suu-tap")) pCol() };
     const go = k => { off(); detail(L[(at + k + L.length) % L.length], L, d.dataset.ch) };
     const key = e => { if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopPropagation(); if (e.key === "Escape") close(); else if (many && e.key === "ArrowLeft") go(-1); else if (many && e.key === "ArrowRight") go(1) };
     window.addEventListener("keydown", key, true);
@@ -175,21 +188,37 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
   }
 
   /* ---------- Vào trang ---------- */
-  async function page(b, kit) {
-    K = kit;
-    if (!K.me()) { app.innerHTML = K.nav("suu-tam") + K.gate(); return }
-    app.innerHTML = K.nav("suu-tam") + '<section class="sec"><p class="empty">Đang tải...</p></section>';
-    try { ME = await rpc("gc_me") } catch (e) { app.innerHTML = K.nav("suu-tam") + `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return }
+  const ROUTES = ["gacha", "suu-tam"];
+  async function route(a, b) {
+    if (a === "suu-tam") { location.replace("#gacha" + (b ? "/" + b : "")); return } // địa chỉ cũ
+    if (!acctOn()) { app.innerHTML = '<section class="sec"><p class="empty">Gacha cần bật tài khoản người đọc (Supabase) trước.</p></section>'; return }
+    if (!K.me()) { app.innerHTML = K.gate(); return }
+    app.innerHTML = '<section class="sec"><p class="empty">Đang tải...</p></section>';
+    try { ME = await rpc("gc_me") } catch (e) { app.innerHTML = `<section class="sec"><p class="empty">${esc(err(e))}</p></section>`; return }
+    if (ME.cfg && ME.cfg.on === false) { app.innerHTML = '<section class="sec"><p class="empty">Gacha đang tạm đóng, bạn quay lại sau nhé.</p></section>'; return }
     if (b === "bo-suu-tap") return pCol(); if (b === "xep-hang") return pBoard(); return pRoll();
   }
 
+  /* Đếm chương đã đọc cho Gacha: ở lại một chương đủ 40 giây thì tính, mỗi chương chỉ tính một lần.
+     Web gọi KGC.read(khóa chương) khi mở chương; rời chương trước 40 giây thì không tính. */
+  let RT = 0;
+  function read(k) {
+    clearTimeout(RT); if (!k || !acctOn() || !K.me()) return;
+    const h = location.hash, seen = (() => { try { return JSON.parse(sessionStorage.getItem("kgcr") || "[]") } catch (e) { return [] } })();
+    if (seen.includes(k)) return;
+    RT = setTimeout(async () => {
+      if (location.hash !== h || document.hidden) return;
+      try { await rpc("gc_read", { k }); seen.push(k); sessionStorage.setItem("kgcr", JSON.stringify(seen.slice(-300))) } catch (e) {}
+    }, 40000);
+  }
+
   /* Thẻ nhân vật yêu thích trên trang hồ sơ */
-  async function profileCard(uid, box, kit) {
-    if (!box) return; K = K || kit;
-    let P; try { P = await kit.rpc("gc_public", { ids: [uid] }) } catch (e) { return }
+  async function profileCard(uid, box) {
+    if (!box || !acctOn()) return;
+    let P; try { P = await rpc("gc_public", { ids: [uid] }) } catch (e) { return }
     const x = P && P[uid]; if (!x || (!x.fav && !x.owned)) return;
     const el = document.createElement("div"); el.className = "tgcard gcpf";
-    el.innerHTML = `<h2>Sưu tầm <small>${n0(x.owned)} nhân vật, ${n0(x.score)} điểm</small></h2>${x.fav ? `<div class="gcpfx">${card(x.fav, { fav: true })}<p class="mu">Nhân vật yêu thích</p></div>` : ""}`;
+    el.innerHTML = `<h2>Gacha <small>${n0(x.owned)} nhân vật, ${n0(x.score)} điểm</small></h2>${x.fav ? `<div class="gcpfx">${card(x.fav, { fav: true })}<p class="mu">Nhân vật yêu thích</p></div>` : ""}`;
     box.append(el);
   }
 
@@ -203,6 +232,7 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
  --f4:linear-gradient(150deg,#fff4c4,#f2a300 40%,#ffe48c 62%,#b86c00 85%,#ffd35a);
  --f5:conic-gradient(from var(--ga),#ff5ef0,#ffd84d,#5effe6,#8f7bff,#ff5ef0);
  --gold:linear-gradient(180deg,#fff0a8 0%,#ffc93d 45%,#f19c00 100%);--night:#100926}
+.gcgate{text-align:center;padding:40px 20px}.gcgate p{max-width:52ch;margin:8px auto 16px;color:var(--mu)}.gcgate .acts{justify-content:center}
 .gchd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.gchd h2{margin:0;font-family:var(--fd);font-size:1.45rem}
 .gcbal{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 10px;border-radius:999px;background:var(--s1);font-size:.95rem;box-shadow:inset 0 0 0 1px var(--bd)}.gcbal .kst{width:20px;height:20px}
 .gctb{display:flex;gap:4px;margin:0 0 18px;padding:4px;border-radius:14px;background:var(--s1);width:max-content;max-width:100%;overflow-x:auto}
@@ -400,5 +430,5 @@ a.gcser:hover{background:#ffffff1f}
 @media(prefers-reduced-motion:reduce){.gcdt .gcdl,.gcdt .gcdx>*{opacity:1!important;animation:none!important}.gcbig i.on{animation:none!important}.gcsk,.gcry,.gcfx,.gcho,.gcc.r5 .gcim,.gcbk.r5{animation:none!important}.gcov.go .gcw,.gcov.go .gcfp,.gcov.go .gcmtr,.gcov.go .gcfl{animation:none}.gcw{opacity:1;transform:none}.gcfp{transform:none}.gcin img,.gcim,.gcgo,.gcgo::after{transition:none}}
 `;
   document.head.append(css);
-  window.KGC = { page, profileCard };
+  window.KGC = { handles: a => ROUTES.includes(a), route, read, profileCard };
 })();
