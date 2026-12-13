@@ -479,6 +479,7 @@ a.gcser:hover{background:#ffffff1f}
 .gcshr{padding:12px}.gcshr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.gcdact{flex-wrap:wrap}
 .gcwsh{background:linear-gradient(180deg,#ff7eb6,#e0185a)}.gcov.done .gcw.wish .gcim{box-shadow:0 0 0 3px #ff8fbf,0 0 30px -2px #ff5c9b}
 .gcwy{color:#ffc2dc!important;font-weight:700}
+.gcg>.empty,.gcsg>.empty{grid-column:1/-1;text-align:center;padding:40px 12px}
 /* ---- Khung chờ, tải thêm, lịch sử ---- */
 .gcsk2 .gcim,.gchr.gcsk2{background:linear-gradient(100deg,var(--s1) 30%,var(--s2) 50%,var(--s1) 70%) 0 0/300% 100%;animation:gcshim 1.3s linear infinite;box-shadow:none}
 .gcsk2 .gcin{background:transparent}.gchr.gcsk2{height:120px;margin-bottom:10px;border-radius:16px}
