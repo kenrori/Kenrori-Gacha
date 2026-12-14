@@ -120,7 +120,7 @@ ${WB() ? `<p>Wishlist: mỗi lượt quay có thêm ${n0(WB())}% cơ hội ra m�
     // Có Thần thoại: màn mở dài hơn, có dải chữ Thần thoại và vầng sáng vàng đen trước khi lật thẻ
     const T0 = MYG.length ? 2.3 : 1.25, ST = G.length > 1 ? .17 : 0, END = T0 + G.length * ST + (MYG.length ? 1.2 : .7);
     d.innerHTML = `<i class="gcsk" aria-hidden="true"></i><i class="gcmtr" aria-hidden="true"></i><i class="gcfl" aria-hidden="true"></i><i class="gcry big" aria-hidden="true"></i>
-${MYG.length ? '<div class="gcmyb" aria-hidden="true"><i></i><span>Thần thoại</span><i></i></div>' : ""}
+${MYG.length ? '<i class="gcmysm" aria-hidden="true"></i><i class="gcmyem" aria-hidden="true"></i><i class="gcmyem b" aria-hidden="true"></i><div class="gcmyb" aria-hidden="true"><i></i><span>Thần thoại</span><i></i></div>' : ""}
 <div class="gcres${G.length > 1 ? " ten" : ""}">${G.map((c, i) => `<div class="gcw r${c.r}${c.m ? " my" : ""}${c.wish ? " wish" : ""}" style="--d:${(T0 + i * ST).toFixed(2)}s"><div class="gcfp">${back(c.m ? "my" : c.r)}<span class="gcfr">${card(c)}</span></div>${c.m ? '<b class="gcmyn2">Thần thoại</b>' : c.wish ? '<b class="gcwsh">Mong muốn</b>' : c.new ? '<b class="gcnew">Mới</b>' : c.refund ? `<b class="gcref">+${n0(c.refund)}</b>` : '<b class="gcup">+1 sao</b>'}</div>`).join("")}</div>
 <div class="gcsum">${MYG.length ? `<p class="gcmyy">✦ Bạn sở hữu nhân vật Thần thoại ${MYG.map(x => `<b>${esc(x.name)}</b>`).join(", ")}! Tên bạn đã được ghi vào bảng người sở hữu.</p>` : ""}${R.gem ? `<button type="button" class="gcgem t${R.gem.t}" data-gem aria-label="Nhặt ${esc(GEMN[R.gem.t - 1] || "pha lê")}"><span class="gcgm">${gemSvg(R.gem.t)}</span><span class="gcgtx">${esc(GEMN[R.gem.t - 1] || "Pha lê")} rơi ra! Bấm để nhặt</span></button>` : ""}${G.some(x => x.wish) ? `<p class="gcwy">♥ Bạn nhận được ${G.filter(x => x.wish).map(x => esc(x.name)).join(", ")} trong Wishlist!</p>` : ""}<p>${nw ? `<b>${nw}</b> nhân vật mới` : "Không có nhân vật mới"}${up ? `, ${up} nhân vật lên sao` : ""}${R.refund ? `, hoàn ${n0(R.refund)} ${esc(K.cur())}` : ""}${R.shard ? `, nhận <span class="gcsdi">${SHARD}${n0(R.shard)} mảnh</span>` : ""}.</p>
 <div class="acts"><button type="button" class="btn" data-x>Đóng</button><button type="button" class="gcgo gold sm" data-again><b>Quay tiếp ${n}</b></button></div><button type="button" class="gcskip" data-skip>Xem hết ngay</button></div>
@@ -882,19 +882,38 @@ a.gcachc{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffc93d
 @keyframes gcmytw{from{opacity:.45}to{opacity:1}}
 .gcr.my,.my .gcim .gcr,.gcim .gcr.my{background:linear-gradient(180deg,#2c1806,#0b0602);color:#ffd98a;text-shadow:0 0 6px #ffb81fa0;box-shadow:inset 0 0 0 1px #ffd27a,0 0 12px -2px #ffb81fb0;letter-spacing:.03em}
 .gcc.my.lock .gcim{background:linear-gradient(150deg,#4a3410,#1a1206)}
-.gcbk.rmy{--fr:conic-gradient(from var(--ga),#140b02,#ffd27a,#8a1830,#140b02,#fff2c2,#4a1460,#140b02);animation:gcrot 2.4s linear infinite}
-.gcbk.rmy .gcbkm{background-image:radial-gradient(circle at 50% 45%,#5a3a0a,#120a02 70%),repeating-linear-gradient(45deg,#ffd27a14 0 6px,transparent 6px 12px)}
-.gcw.my .gcbk{--gw:#ffcf6a}.gcw.my{--fc2:#ffd27a}
-.gcov.go .gcw.my::after{content:"";position:absolute;left:50%;top:42%;width:100%;aspect-ratio:1;margin-left:-50%;border-radius:50%;pointer-events:none;border:3px solid #ffd27a;opacity:0;animation:gcburst 1.1s ease-out forwards;animation-delay:calc(var(--d) + .55s)}
-.gcmyn2{background:linear-gradient(180deg,#2c1806,#0b0602);color:#ffd98a!important;box-shadow:inset 0 0 0 1px #ffd27a,0 4px 14px -3px #ffb81f}
-.gcrv.my{--fc:#ffd27a;background:radial-gradient(70% 60% at 50% 45%,#4a2a08 0,#1a0c06 55%,#050302 100%)}
-.gcov.my.go .gcfl{animation:gcfl 1.8s ease-out .7s forwards}
-.gcmyb{position:relative;display:flex;align-items:center;gap:16px;opacity:0;pointer-events:none;font-family:var(--fd);font-weight:800;font-size:clamp(2rem,6vw,3.4rem);line-height:1;letter-spacing:.02em}
-.gcmyb span{background:linear-gradient(180deg,#fff6d6,#ffd27a 45%,#c47a10);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ffb81fb0)}
-.gcmyb i{display:block;width:clamp(40px,12vw,120px);height:2px;background:linear-gradient(90deg,transparent,#ffd27a)}.gcmyb i:last-child{transform:scaleX(-1)}
-.gcov.my.go .gcmyb{animation:gcmyb 1.3s cubic-bezier(.2,.8,.2,1) .85s forwards}.gcov.my.done .gcmyb{opacity:1}
-@keyframes gcmyb{0%{opacity:0;transform:scale(1.9);filter:blur(10px)}55%{opacity:1;filter:none}100%{opacity:1;transform:none}}
-.gcmyy{color:#ffe2a0!important;font-weight:700}
+/* Màn mở Thần thoại: nền đen đỏ hắc ám, khói, tàn lửa bay lên, thẻ Thần thoại nổi bật, thẻ khác mờ đi */
+.gcbk.rmy{--fr:conic-gradient(from var(--ga),#0a0002,#ff2a3d 14%,#3a0008 30%,#0a0002 45%,#ff6a3d 58%,#2a0006 74%,#0a0002 88%,#ff2a3d);animation:gcrot 1.8s linear infinite}
+.gcbk.rmy .gcbkm{background-image:radial-gradient(circle at 50% 45%,#5a0010,#0a0002 70%),repeating-linear-gradient(45deg,#ff2a3d14 0 6px,transparent 6px 12px)}.gcbk.rmy .gcbkm svg{stroke:#ff4a5a;filter:drop-shadow(0 0 8px #ff1a2e)}
+.gcw.my .gcbk{--gw:#ff1a2e}.gcw.my{--fc2:#ff2a3d;z-index:2}
+.gcov.go .gcw.my::after{content:"";position:absolute;left:50%;top:42%;width:100%;aspect-ratio:1;margin-left:-50%;border-radius:50%;pointer-events:none;border:3px solid #ff2a3d;box-shadow:0 0 30px #ff1a2e,inset 0 0 30px #ff1a2e;opacity:0;animation:gcburst 1.2s ease-out forwards;animation-delay:calc(var(--d) + .55s)}
+.gcw.my::before{content:"";position:absolute;inset:-14%;z-index:-1;border-radius:30%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#ff1a2e88,#8a000f44 55%,transparent);filter:blur(6px)}
+.gcov.my.done .gcw.my::before{opacity:1;animation:gcmypu 1.6s ease-in-out infinite alternate}
+@keyframes gcmypu{from{transform:scale(.92);opacity:.65}to{transform:scale(1.08);opacity:1}}
+.gcov.my.done .gcw.my{scale:1.1;transition:scale .5s cubic-bezier(.2,.8,.2,1)}
+.gcrv.my .gcw.my .gcc.my{--fr:conic-gradient(from var(--ga),#0a0002,#ff2a3d 14%,#3a0008 30%,#0a0002 45%,#ffd27a 58%,#2a0006 74%,#0a0002 88%,#ff2a3d);--gw:#ff1a2e}.gcrv.my .gcw.my .gcc.my .gcim{box-shadow:0 0 0 1px #ff6a7a99,0 0 34px -4px #ff1a2e,0 14px 30px -10px #000}
+.gcov.my.done .gcw:not(.my){filter:grayscale(.7) brightness(.45);transition:filter .6s}
+.gcov.my.done .gcw:not(.my):hover{filter:none}
+.gcmyn2{background:linear-gradient(180deg,#3a0008,#0a0002);color:#ff9aa4!important;box-shadow:inset 0 0 0 1px #ff2a3d,0 4px 16px -2px #ff1a2e}
+.gcrv.my{--fc:#ff2a3d;background:radial-gradient(60% 55% at 50% 44%,#5a000c 0,#240004 42%,#080001 75%,#000 100%)}
+.gcrv.my .gcsk{opacity:.35}
+.gcrv.my .gcry.big{background:repeating-conic-gradient(from 0deg,#ff1a2e3a 0 3deg,transparent 3deg 12deg)}
+.gcrv.my .gcmtr{background:linear-gradient(90deg,transparent,#ff2a3d 70%,#fff)}
+.gcov.my.go .gcfl{background:radial-gradient(circle at 50% 44%,#fff 0,#ff2a3d 16%,#3a0006 45%,transparent 65%);animation:gcfl 1.8s ease-out .7s forwards}
+.gcmysm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(120% 60% at 50% 115%,#ff1a2e40,transparent 60%),radial-gradient(70% 45% at 15% 100%,#000c,transparent 70%),radial-gradient(70% 45% at 85% 100%,#000c,transparent 70%),radial-gradient(130% 90% at 50% 50%,transparent 55%,#000 100%)}
+.gcov.my.go .gcmysm,.gcov.my.done .gcmysm{animation:gcmysm 1s ease-out .6s forwards,gcmybr 3.2s ease-in-out 1.6s infinite alternate}
+@keyframes gcmysm{to{opacity:1}}@keyframes gcmybr{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.gcmyem{position:fixed;left:0;right:0;bottom:-10vh;height:120vh;z-index:-1;pointer-events:none;opacity:0;background-image:radial-gradient(circle,#ff6a3d 0 1.5px,transparent 2.5px),radial-gradient(circle,#ff2a3d 0 1px,transparent 2px),radial-gradient(circle,#ffb38a 0 1px,transparent 2px);background-size:180px 220px,120px 160px,260px 300px;background-position:10px 0,70px 40px,30px 90px;filter:drop-shadow(0 0 4px #ff2a3d)}
+.gcmyem.b{background-size:230px 260px,150px 190px,310px 340px;background-position:90px 20px,20px 120px,160px 60px;opacity:0}
+.gcov.my.go .gcmyem,.gcov.my.done .gcmyem{animation:gcmyin .8s ease-out 1s forwards,gcmyup 7s linear infinite}.gcov.my.go .gcmyem.b,.gcov.my.done .gcmyem.b{animation:gcmyin .8s ease-out 1.2s forwards,gcmyup 11s linear infinite}
+@keyframes gcmyin{to{opacity:.85}}@keyframes gcmyup{from{transform:translateY(0)}to{transform:translateY(-300px)}}
+.gcmyb{position:relative;display:flex;align-items:center;gap:16px;opacity:0;pointer-events:none;font-family:var(--fd);font-weight:800;font-size:clamp(2.2rem,7vw,4rem);line-height:1;letter-spacing:.03em}
+.gcmyb span{background:linear-gradient(180deg,#ffffff 0,#ffc2c8 22%,#ff2a3d 55%,#6a000c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ff1a2e) drop-shadow(0 0 32px #8a000f);-webkit-text-stroke:.5px #00000066}
+.gcmyb i{display:block;width:clamp(40px,14vw,150px);height:2px;background:linear-gradient(90deg,transparent,#ff2a3d);box-shadow:0 0 10px #ff1a2e}.gcmyb i:last-child{transform:scaleX(-1)}
+.gcov.my.go .gcmyb{animation:gcmyb 1.3s cubic-bezier(.2,.8,.2,1) .85s forwards,gcmysh .45s linear 1.35s 2}.gcov.my.done .gcmyb{opacity:1}
+@keyframes gcmyb{0%{opacity:0;transform:scale(2.2);filter:blur(12px)}55%{opacity:1;filter:none}100%{opacity:1;transform:none}}
+@keyframes gcmysh{0%,100%{translate:0 0}20%{translate:-3px 1px}40%{translate:3px -1px}60%{translate:-2px -1px}80%{translate:2px 1px}}
+.gcmyy{color:#ff9aa4!important;font-weight:700;text-shadow:0 0 12px #ff1a2e88}.gcmyy b{color:#fff}
 /* Khu Thần thoại trên trang Quay */
 .gcmyp{position:relative;isolation:isolate;overflow:hidden;margin:16px 0;padding:20px;border-radius:20px;color:#f5ead2;background:linear-gradient(160deg,#1c1208,#0d0806 55%,#1a0b16);box-shadow:inset 0 0 0 1px #ffd27a55,0 18px 40px -24px #ffb81f99}
 .gcmyaur{position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 0deg at 70% 30%,transparent,#ffb81f22,transparent 30%,#8a183022,transparent 60%,#4a146022,transparent);animation:gcspin 40s linear infinite;pointer-events:none}
@@ -926,7 +945,7 @@ a.gcachc{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffc93d
 .gcvipa{position:absolute;inset:-60%;z-index:-1;background:conic-gradient(from 0deg,transparent,#ffb81f30,transparent 25%,#8a183030,transparent 55%,#4a146030,transparent 80%);animation:gcspin 18s linear infinite;pointer-events:none}
 .gcvipt{align-self:flex-start;font-style:normal;font-size:.68rem;font-weight:800;padding:1px 8px;border-radius:999px;color:#1d1204;background:linear-gradient(180deg,#ffe7a6,#ffc24a)}
 .gcat.vip.got .gcmd{filter:drop-shadow(0 0 8px #ffb81f)}.gcat.vip .gcrw{background:#ffffff14;color:#ffe2a0;box-shadow:inset 0 0 0 1px #ffd27a44}.gcat.vip .gcatd{color:#8fe3b4}.gcat.vip .gcatci{box-shadow:inset 0 0 0 1px #ffd27a55}
-@media(prefers-reduced-motion:reduce){.gcc.my .gcim,.gcbk.rmy,.gcmyx,.gcmyaur,.gcvipa{animation:none}}
+@media(prefers-reduced-motion:reduce){.gcc.my .gcim,.gcbk.rmy,.gcmyx,.gcmyaur,.gcvipa,.gcmyem,.gcmysm,.gcw.my::before{animation:none}.gcov.my .gcmyem,.gcov.my .gcmysm,.gcov.my .gcmyb{opacity:1}}
 `;
   document.head.append(css);
   window.KGC = { handles: a => ROUTES.includes(a), route, read, profileCard };
