@@ -327,8 +327,8 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
       if (IMG) imDraw() };
     const lload = (page = LF.page) => run(async () => { LF.page = Math.max(0, page); Q("#gc_l").innerHTML = '<p class="mu">Đang tải...</p>';
       const r = await GC("search", { q: LF.q, r: LF.r, state: LF.state, import: LF.import, page: LF.page, size: LF.size }); CH = (r.items || []).map(norm); LF.total = r.total; list() });
-    let ft = 0; Q("#gc_f").oninput = e => { LF.q = e.target.value; clearTimeout(ft); ft = setTimeout(() => lload(0), 350) };
-    Q("#gl_r").onchange = e => { LF.r = +e.target.value; lload(0) }; Q("#gl_s").onchange = e => { LF.state = e.target.value; lload(0) };
+    let ft = 0; Q("#gc_f").oninput = e => { LF.q = e.target.value; clearTimeout(ft); ft = setTimeout(() => { SEL.clear(); lload(0) }, 350) };
+    Q("#gl_r").onchange = e => { LF.r = +e.target.value; SEL.clear(); lload(0) }; Q("#gl_s").onchange = e => { LF.state = e.target.value; SEL.clear(); lload(0) };
     Q("#gl_p").onclick = e => { const bt = e.target.closest("[data-pg]"); if (bt) lload(LF.page + +bt.dataset.pg) };
     Q("#gl_all").onchange = e => { CH.forEach(x => e.target.checked ? SEL.add(x.id) : SEL.delete(x.id)); list() };
     const save1 = (x, ch) => run(async () => { await GC("upsert", { chars: [{ id: x.id, name: ch.name ?? x.name, alt: ch.alt ?? x.name_alt, series: ch.series ?? x.series, slug: ch.slug ?? x.series_slug, g: ch.g ?? x.gender, img: x.img, r: ch.r ?? x.rarity, active: ch.active ?? x.active }] });
@@ -345,11 +345,11 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
       else if (a === "del") { if (!confirm(`Xóa ${x.name}? Nếu đã có người sở hữu thì nhân vật chỉ bị ẩn khỏi vòng quay.`)) return; run(async () => { const r = await GC("delete", { id: x.id }); if (r.deleted) CH.splice(CH.indexOf(x), 1); else x.active = false; list(); log(r.deleted ? "✅ Đã xóa " + x.name : "✅ Đã ẩn " + x.name + " (có người đang sở hữu)") }) }
       else save1(x, { active: a === "on" }) };
     // Sửa hàng loạt các nhân vật đã chọn (có thể chọn qua nhiều trang)
-    const bulk = (body, msg) => run(async () => { if (!SEL.size) return log("❌ Hãy chọn nhân vật trước."); const r = await GC("bulk_set", { ids: [...SEL], ...body }); log(`✅ ${msg}: ${n0(r.n)} nhân vật`); await lload() });
+    const bulk = (body, msg) => run(async () => { if (!SEL.size) return log("❌ Hãy chọn nhân vật trước."); const r = await GC("bulk_set", { ids: [...SEL], ...body }); SEL.clear(); log(`✅ ${msg}: ${n0(r.n)} nhân vật`); await lload() });
     Q("#gb_r").onchange = e => { const v = +e.target.value; e.target.value = ""; if (v) bulk({ r: v }, "Đã đổi độ hiếm") };
     Q("#gb_g").onchange = e => { const v = e.target.value; e.target.value = ""; if (v) bulk({ g: v }, "Đã đổi giới tính") };
     Q("#gl_b").onclick = e => { const bt = e.target.closest("[data-bk]"); if (!bt) return; const k = bt.dataset.bk;
-      if (k === "series") { const t = prompt(`Tên bộ mới cho ${n0(SEL.size)} nhân vật đã chọn:`); if (t && t.trim()) bulk({ series: t.trim() }, "Đã đổi tên bộ") }
+      if (k === "series") { if (!SEL.size) return log("❌ Hãy chọn nhân vật trước."); const off = [...SEL].filter(id => !CH.some(x => x.id === id)).length; const t = prompt(`Tên bộ mới cho ${n0(SEL.size)} nhân vật đã chọn${off ? ` (có ${n0(off)} nhân vật ở trang khác cũng sẽ bị đổi)` : ""}:`); if (t && t.trim()) bulk({ series: t.trim() }, "Đã đổi tên bộ") }
       else if (k === "on" || k === "off") bulk({ active: k === "on" }, k === "on" ? "Đã hiện" : "Đã ẩn");
       else if (k === "del") { if (!SEL.size || !confirm(`Xóa ${n0(SEL.size)} nhân vật đã chọn? Nhân vật đã có người sở hữu chỉ bị ẩn.`)) return; run(async () => { const r = await GC("bulk_delete", { ids: [...SEL] }); SEL.clear(); log(`✅ Đã xóa ${n0(r.deleted)} nhân vật, số còn lại đã ẩn vì có người sở hữu.`); await lload() }) } };
     // Kiểm tra ảnh hỏng: thử tải ảnh chính của từng nhân vật trong trang
@@ -359,7 +359,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
       CH.filter(x => BAD.has(x.id)).forEach(x => SEL.add(x.id)); list(); log(bad ? `⚠️ ${bad} nhân vật có ảnh hỏng, đã được chọn sẵn để bạn ẩn, xóa hoặc đổi ảnh.` : "✅ Ảnh của trang này đều tải được.") });
     // Nhật ký nhập
     Q("#gc_log").onclick = e => { const bt = e.target.closest("[data-ia]"); if (!bt) return; const id = bt.closest("[data-imp]").dataset.imp;
-      if (bt.dataset.ia === "view") { LF.import = id; const im = Q("#gl_imp"); im.hidden = false; im.innerHTML = `Đang xem nhân vật của lần nhập #${esc(id)}. <button type="button" class="sec sm" id="gl_impx">Xem tất cả</button>`; Q("#gl_impx").onclick = () => { LF.import = ""; im.hidden = true; lload(0) }; const tk = Q('.gctabs [data-gt="kho"]'); if (tk) tk.click(); Q("#gc_l").scrollIntoView({ block: "start" }); lload(0) }
+      if (bt.dataset.ia === "view") { LF.import = id; SEL.clear(); const im = Q("#gl_imp"); im.hidden = false; im.innerHTML = `Đang xem nhân vật của lần nhập #${esc(id)}. <button type="button" class="sec sm" id="gl_impx">Xem tất cả</button>`; Q("#gl_impx").onclick = () => { LF.import = ""; SEL.clear(); im.hidden = true; lload(0) }; const tk = Q('.gctabs [data-gt="kho"]'); if (tk) tk.click(); Q("#gc_l").scrollIntoView({ block: "start" }); lload(0) }
       else if (confirm("Hoàn tác lần nhập này? Nhân vật chưa ai có sẽ bị xóa, nhân vật đã có người sở hữu sẽ bị ẩn.")) run(async () => { const r = await GC("import_undo", { id }); log(`✅ Đã hoàn tác: xóa ${n0(r.deleted)}, ẩn ${n0(r.hidden)} nhân vật.`); dGc(b) }) };
     lload(0);
 
