@@ -30,6 +30,9 @@
   const rn = r => (ME && ME.cfg && ME.cfg.names && ME.cfg.names[r - 1]) || RN[r - 1];
   // Nhãn trên thẻ: nhân vật Thần thoại có nhãn riêng thay cho độ hiếm
   const rl = c => c && c.m ? "Thần thoại" : rn(c.r);
+  // Biệt danh người sở hữu đặt: emoji + biệt danh, luôn kèm tên thật ở chỗ khác
+  const EMOJIS = "💖 💕 💘 💝 🌸 🌹 🌺 🌙 ⭐ 🌟 ✨ 🔥 ❄️ ⚡ 🌈 🍀 🍓 🍰 🍵 🎀 👑 💎 🗡️ 🛡️ 🏹 🔮 📖 🎵 🎮 🐱 🐰 🦊 🐉 🦋 🐧 🌊 ☀️ 🍁 🌻 🕊️ 😊 😎 🥰 😈 😇 🤍 🖤 💜".split(" ");
+  const nkTxt = c => c && (c.nick || c.emo) ? `${c.emo ? esc(c.emo) + " " : ""}${esc(c.nick || "")}`.trim() : "";
   // Tỉ lệ Thần thoại (%) viết dễ hiểu: 0,02% (1/5.000)
   const myRate = v => { v = +v || 0; return v > 0 ? `${v.toLocaleString("vi-VN", { maximumFractionDigits: 4 })}% (1/${n0(Math.round(100 / v))})` : "0%" };
   // Thẻ nhân vật: khung kim loại theo độ hiếm, tên nằm trong thẻ, ánh holo cho SSR và UR
@@ -40,7 +43,7 @@
   const ROM = ["", "I", "II", "III"];
   const tierB = t => t > 0 ? `<em class="gcti t${t}" title="Bậc ${ROM[t]}">${ROM[t]}</em>` : "";
   const tierFx = t => t > 0 ? '<i class="gctx" aria-hidden="true"></i>' : "";
-  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${c.m ? " my" : ""}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}${!o.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rl(c))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.m && !o.lock ? '<i class="gcmyx" aria-hidden="true"></i>' : ""}${o.lock ? "" : tierFx(c.tier)}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr${c.m ? " my" : ""}">${esc(rl(c))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars || c.tier ? `<span class="gcsr">${c.stars ? stars(c.stars) : ""}${o.lock ? "" : tierB(c.tier)}</span>` : ""}<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span></span></span></span></button>`;
+  const card = (c, o = {}) => `<button type="button" class="gcc r${c.r}${c.m ? " my" : ""}${o.lock ? " lock" : ""}${o.fav ? " fav" : ""}${!o.lock && c.tier > 0 ? " tr" + Math.min(3, c.tier) : ""}" data-gc="${c.id}" aria-label="${esc(c.name)}, ${esc(rl(c))}${o.lock ? ", chưa có" : ""}${c.stars ? `, ${c.stars} sao` : ""}"><span class="gcim">${gin(c)}${okImg(c.img) ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${imgSt(c)}">` : ""}${c.r >= 4 && !o.lock ? '<i class="gcho" aria-hidden="true"></i>' : ""}${c.m && !o.lock ? '<i class="gcmyx" aria-hidden="true"></i>' : ""}${o.lock ? "" : tierFx(c.tier)}${o.lock ? '<i class="gclk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>' : ""}<em class="gcr${c.m ? " my" : ""}">${esc(rl(c))}</em>${o.fav ? '<em class="gcfv" title="Nhân vật yêu thích">♥</em>' : c.wish ? '<em class="gcwi" title="Trong Wishlist">♡</em>' : ""}<span class="gcft">${c.stars || c.tier ? `<span class="gcsr">${c.stars ? stars(c.stars) : ""}${o.lock ? "" : tierB(c.tier)}</span>` : ""}${!o.lock && nkTxt(c) ? `<span class="gcn gcnk" title="${esc((c.nick || "") + " (" + c.name + ")")}">${nkTxt(c)}</span><span class="gcse">${esc(c.name)}</span>` : `<span class="gcn" title="${esc(c.name)}">${esc(c.name)}</span>`}</span></span></span></button>`;
   // Tạm khóa quay (quản trị viên đang sửa): ẩn tab Quay, vẫn xem được bộ sưu tập, lịch sử, xếp hạng
   const OFF = () => !!(ME && ME.cfg && ME.cfg.on === false);
   // Chỉ hiện khi máy chủ đã có mảnh và thành tựu (gc_me trả về shards, ach_n), để web không lỗi khi SQL chưa chạy
@@ -257,16 +260,19 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
  </div>
  <div class="gcdx">
   <div class="gcdtop"><em class="gcr r${c.r}${my ? " my" : ""}">${esc(rl(c))}</em><span class="gcrn">${esc(my ? "Độc nhất, chỉ có nhờ may mắn" : RD[c.r - 1] || "")}</span>${fav ? `<span class="gcfvb">${IC.heart}Yêu thích</span>` : ""}</div>
-  <h3>${esc(c.name)}</h3>${c.alt ? `<p class="gcalt" lang="ja">${esc(c.alt)}</p>` : ""}
+  ${(mine || c.pv) && nkTxt(c) ? `<p class="gcnkd">${nkTxt(c)}</p>` : ""}<h3>${esc(c.name)}</h3>${c.alt ? `<p class="gcalt" lang="ja">${esc(c.alt)}</p>` : ""}
   ${c.series ? (s ? `<a class="gcser" href="#${(DATA.manga || []).includes(s) ? "manga" : "novel"}/${esc(s.slug)}">${IC.book}<span>${esc(c.series)}</span><small>Đọc trên web</small></a>` : `<span class="gcser">${IC.book}<span>${esc(c.series)}</span></span>`) : ""}
-  ${c.view ? `<div class="gcstw"><p>Nhân vật bạn nhận được ở lần quay này. Mở <a href="#gacha/bo-suu-tap" style="color:var(--ac2)">Bộ sưu tập</a> để xem số sao, đổi ảnh và đặt yêu thích.</p></div>` : `<div class="gcstw">${my ? "" : `<div class="gcbig" aria-label="${st} trên ${ms} sao">${Array.from({ length: ms }, (_, k) => `<i class="${k < st ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>`}
+  ${c.pv ? `<div class="gcstw"><p>Nhân vật yêu thích của <b>${esc(c.pv)}</b>${nkTxt(c) ? `, được đặt biệt danh ${nkTxt(c)}` : ""}.</p></div>` : c.view ? `<div class="gcstw"><p>Nhân vật bạn nhận được ở lần quay này. Mở <a href="#gacha/bo-suu-tap" style="color:var(--ac2)">Bộ sưu tập</a> để xem số sao, đổi ảnh và đặt yêu thích.</p></div>` : `<div class="gcstw">${my ? "" : `<div class="gcbig" aria-label="${st} trên ${ms} sao">${Array.from({ length: ms }, (_, k) => `<i class="${k < st ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>`}
    <p>${c.lock ? (my ? `Chưa sở hữu. ${c.on === false ? "Nhân vật này đang tạm ngừng quay." : `Mỗi lượt quay có ${myRate(MY && MY.rate || ME && ME.cfg && ME.cfg.myth_rate)} cơ hội ra một nhân vật Thần thoại bạn chưa có.`}` : "Chưa sở hữu. Quay để có cơ hội nhận nhân vật này.") : my ? "Nhân vật Thần thoại của bạn. Mỗi người chỉ có một bản, không thả và không đổi bằng mảnh được." : st >= ms ? `Đã đạt tối đa ${ms} sao. Trùng thêm sẽ được hoàn ${n0(ref)} ${esc(K.cur())}.` : `Trùng thêm ${ms - st} lần nữa để đạt tối đa ${ms} sao.`}</p></div>`}
   ${canBuy ? `<div class="gcbuy${have >= cost ? " ok" : ""}"><button type="button" data-buy${have >= cost ? "" : " disabled"}>${SHARD}<span>${mine ? "Đổi mảnh lấy thêm 1 sao" : "Đổi mảnh lấy nhân vật này"}</span><b>${n0(cost)}</b></button><small>${have >= cost ? `Bạn có ${n0(have)} mảnh, đổi xong còn ${n0(have - cost)}.` : `Bạn có ${n0(have)} mảnh, còn thiếu ${n0(cost - have)}. Mỗi lượt quay đều được thêm mảnh.`}</small></div>` : ""}
   ${tierOn ? `<div class="gctier t${tier}"><div class="gctih">${tier ? tierB(tier) : '<em class="gcti t0">–</em>'}<div><b>${tier ? `Bậc ${ROM[tier]}` : "Chưa đột phá"}</b><small>${tier >= tmax ? "Đã đạt bậc cao nhất. Khung thẻ sáng rực nhất rồi." : st < ms ? `Đủ ${ms} sao để mở đột phá lên Bậc ${ROM[tier + 1]}.` : `Lên Bậc ${ROM[tier + 1]}: khung thẻ đẹp hơn, điểm bộ sưu tập tính thêm như ${n0(+ME.cfg.tier_pts || 0)} sao.`}</small></div></div>
   ${upCost ? `<div class="gcbuy up${have >= upCost ? " ok" : ""}"><button type="button" data-tup${have >= upCost ? "" : " disabled"}>${SHARD}<span>Đột phá lên Bậc ${ROM[tier + 1]}</span><b>${n0(upCost)}</b></button><small>${have >= upCost ? `Bạn có ${n0(have)} mảnh, đột phá xong còn ${n0(have - upCost)}.` : `Bạn có ${n0(have)} mảnh, còn thiếu ${n0(upCost - have)}.`}</small></div>` : ""}</div>` : ""}
   <div class="gcchips"><span class="g${c.g}"><b>${GI[c.g] || "✦"}</b>${esc(GN[c.g] || "Khác")}</span>${mine ? `<span>${IC.copy}Đã nhận ${n0(c.copies)} lần</span>${c.at ? `<span>${IC.cal}Từ ${new Date(c.at).toLocaleDateString("vi-VN")}</span>` : ""}` : ""}</div>
-  <div class="gcdact">${mine ? `<button type="button" class="gcfvbtn${fav ? " on" : ""}" data-fv>${IC.heart}<span>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</span></button>` : ""}${c.view || my ? "" : `<button type="button" class="gcwbtn${c.wish ? " on" : ""}" data-wish aria-pressed="${!!c.wish}">${c.wish ? "♥ Trong Wishlist" : "♡ Thêm vào Wishlist"}</button>`}<button type="button" class="gcshr" data-share aria-label="Chia sẻ nhân vật này">${IC.share}</button></div>
-  ${mine ? `<p class="gcfvh">Nhân vật yêu thích hiện trên hồ sơ của bạn và ở bảng xếp hạng.</p>` : ""}
+  <div class="gcdact">${mine ? `<button type="button" class="gcfvbtn${fav ? " on" : ""}" data-fv>${IC.heart}<span>${fav ? "Bỏ khỏi hồ sơ" : "Đặt làm nhân vật yêu thích"}</span></button>` : ""}${c.view || my || c.pv ? "" : `<button type="button" class="gcwbtn${c.wish ? " on" : ""}" data-wish aria-pressed="${!!c.wish}">${c.wish ? "♥ Trong Wishlist" : "♡ Thêm vào Wishlist"}</button>`}<button type="button" class="gcshr" data-share aria-label="Chia sẻ nhân vật này">${IC.share}</button></div>
+  ${mine ? `<p class="gcfvh">Nhân vật yêu thích hiện trên hồ sơ của bạn, ở bảng xếp hạng và trong bình luận.</p>${fav && ME && ME.cmt_show != null ? `<label class="gccmt"><input type="checkbox" data-cmt${ME.cmt_show ? " checked" : ""}> Hiện nhân vật này cạnh tên tôi trong bình luận</label>` : ""}` : ""}
+  ${mine && !c.view ? `<details class="gcnke"><summary>${IC.plus}<span>${nkTxt(c) ? "Sửa biệt danh" : "Đặt biệt danh và emoji"}</span></summary>${ME && ME.nick_lock ? '<p class="gcnkx">Bạn đang bị quản trị viên khóa quyền đặt biệt danh.</p>' : `<label class="gcnkl" for="gcnk_i">Biệt danh <small>(tối đa 20 ký tự, luôn hiện kèm tên thật)</small></label><input id="gcnk_i" maxlength="20" value="${esc(c.nick || "")}" placeholder="Ví dụ: Bé Lửa" autocomplete="off">
+   <span class="gcnkl">Emoji</span><div class="gcemo" role="radiogroup" aria-label="Chọn emoji">${["", ...EMOJIS].map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${(c.emo || "") === e}" aria-label="${e || "Không dùng emoji"}"${(c.emo || "") === e ? ' class="on"' : ""}>${e || "–"}</button>`).join("")}</div>
+   <div class="gcnka"><button type="button" class="btn pri sm" data-nks>Lưu biệt danh</button>${nkTxt(c) ? '<button type="button" class="btn sm" data-nkc>Xóa biệt danh</button>' : ""}<small class="gcnkp" aria-live="polite">${nkTxt(c) ? `Đang hiện: ${nkTxt(c)} (${esc(c.name)})` : ""}</small></div>`}</details>` : ""}
   ${relv ? `<details class="gcrel"><summary>Thả nhân vật này để lấy mảnh</summary><p>${fav ? "Đây là nhân vật yêu thích trên hồ sơ của bạn. Bỏ yêu thích trước rồi mới thả được." : `Bạn nhận ${SHARD}<b>${n0(relv * st)}</b> mảnh (${n0(relv)} mảnh mỗi sao, ${st} sao). Thả rồi thì ${esc(c.name)} rời khỏi bộ sưu tập; muốn có lại phải quay hoặc đổi mảnh.`}</p>${fav ? "" : `<button type="button" class="gcrelb" data-rel>Thả ${esc(c.name)}</button>`}</details>` : ""}
  </div>
 </div>${many ? `<p class="gcdn">${at + 1} / ${L.length}</p>` : ""}`;
@@ -297,6 +303,17 @@ ${many ? `<button type="button" class="gcnav pv" data-nav="-1" aria-label="Nhân
           if (r.status === "ok") { K.toast("Đã thêm ảnh cho " + c.name); const nc = await rpc("gc_char", { cid: c.id }); off(); detail({ ...c, ...nc }, L, "1"); return }
           K.toast("Đã gửi ảnh. Quản trị viên duyệt xong thì ảnh sẽ được thêm vào nhân vật và tự đặt làm ảnh hiển thị của bạn.") } catch (x) { K.toast(err(x)) }
         ub.disabled = false; ub.querySelector("span").textContent = "Thêm ảnh của bạn"; upList(d, c); return }
+      const cm = e.target.closest("[data-cmt]");
+      if (cm) { cm.disabled = true; try { const r = await rpc("gc_set_cmt", { f_on: cm.checked }); ME.cmt_show = r.cmt_show; K.toast(r.cmt_show ? "Nhân vật yêu thích sẽ hiện trong bình luận" : "Đã ẩn nhân vật yêu thích khỏi bình luận") } catch (x) { K.toast(err(x)); cm.checked = !cm.checked } cm.disabled = false; return }
+      const eb = e.target.closest("[data-emo]");
+      if (eb) { d.querySelectorAll("[data-emo]").forEach(x => { const on = x === eb; x.classList.toggle("on", on); x.setAttribute("aria-checked", on) }); return }
+      const ns = e.target.closest("[data-nks],[data-nkc]");
+      if (ns) { const clr = ns.hasAttribute("data-nkc"), nick = clr ? "" : (d.querySelector("#gcnk_i") || {}).value || "", emo = clr ? "" : ((d.querySelector("[data-emo].on") || {}).dataset || {}).emo || "";
+        ns.disabled = true;
+        try { const r = await rpc("gc_nick_set", { cid: c.id, fnick: nick, femo: emo }); c.nick = r.nick; c.emo = r.emo; d.dataset.ch = "1";
+          if (fav && ME && ME.fav && ME.fav.id === c.id) { ME.fav.nick = r.nick; ME.fav.emo = r.emo }
+          K.toast(r.nick || r.emo ? `Đã đặt biệt danh: ${(r.emo ? r.emo + " " : "") + (r.nick || "")}` : "Đã xóa biệt danh"); off(); detail(c, L, "1") } catch (x) { K.toast(err(x)); ns.disabled = false }
+        return }
       const ud = e.target.closest("[data-udel]");
       if (ud) { ud.disabled = true; try { const r = await rpc("gc_uimg_del", { fid: +ud.dataset.udel }); try { (await ST.client()).storage.from("gc-img").remove([r.path]) } catch (x) { } K.toast("Đã rút lại ảnh") } catch (x) { K.toast(err(x)) } upList(d, c); return }
       const rb = e.target.closest("[data-rel]");
@@ -460,7 +477,8 @@ ${groups.map(([t, L]) => `<section class="gcag"><div class="gcagh"><h3>${esc(T[t
     shell("xep-hang", '<p class="empty">Đang tải...</p>');
     let L; try { L = await rpc("gc_board", { lim: 50 }) } catch (e) { $("#gcb").innerHTML = `<p class="empty">${esc(err(e))}</p>`; return }
     const uid = K.me() && K.me().id;
-    $("#gcb").innerHTML = L.length ? `<ol class="gclb">${L.map((x, i) => `<li class="${[i < 3 ? "top t" + (i + 1) : "", x.id === uid ? "me" : ""].join(" ").trim()}"><span class="gcrk">${i + 1}</span><span class="gcav">${okImg(x.avatar) ? `<img src="${esc(x.avatar)}" alt="" referrerpolicy="no-referrer">` : esc([...(x.name || "?")][0])}</span><a class="gcnm" href="#tg/${esc(x.id)}">${esc(x.name || "Ẩn danh")}</a>${x.fav ? `<span class="gcfm r${x.fav.r}" title="${esc(x.fav.name)}">${okImg(x.fav.img) ? `<img src="${esc(x.fav.img)}" alt="" referrerpolicy="no-referrer">` : ""}</span>` : '<span class="gcfm"></span>'}<span class="gcsc"><b>${n0(x.score)}</b><small>${n0(x.owned)} nhân vật</small></span></li>`).join("")}</ol>` : '<p class="empty">Chưa có ai sưu tầm. Bạn sẽ là người đầu tiên!</p>';
+    const P = (ME && ME.cfg && ME.cfg.points) || [1, 3, 10, 30, 100];
+    $("#gcb").innerHTML = `<details class="gcpth"><summary>Điểm được tính thế nào?</summary><p>Mỗi thẻ tính điểm theo độ hiếm nhân với số sao: ${RN.map((_, i) => `${esc(rn(i + 1))} ${n0(P[i])}`).join(", ")}${ME && ME.cfg && +ME.cfg.myth_pts ? `, Thần thoại ${n0(ME.cfg.myth_pts)}` : ""}. Thẻ đã đột phá được cộng thêm như ${n0((ME && ME.cfg && ME.cfg.tier_pts) || 3)} sao mỗi bậc. Vì thế người có ít nhân vật nhưng nhiều thẻ hiếm vẫn có thể đứng trên.</p></details>` + (L.length ? `<ol class="gclb">${L.map((x, i) => `<li class="${[i < 3 ? "top t" + (i + 1) : "", x.id === uid ? "me" : ""].join(" ").trim()}"><span class="gcrk">${i + 1}</span><span class="gcav">${okImg(x.avatar) ? `<img src="${esc(x.avatar)}" alt="" referrerpolicy="no-referrer">` : esc([...(x.name || "?")][0])}</span><a class="gcnm" href="#tg/${esc(x.id)}">${esc(x.name || "Ẩn danh")}</a>${x.fav ? `<span class="gcfm r${x.fav.r}${x.fav.m ? " my" : ""}" title="${esc((x.fav.nick || x.fav.emo ? ((x.fav.emo || "") + " " + (x.fav.nick || "")).trim() + " (" + x.fav.name + ")" : x.fav.name))}">${okImg(x.fav.img) ? `<img src="${esc(x.fav.img)}" alt="" referrerpolicy="no-referrer" style="${imgSt(x.fav)}">` : ""}${x.fav.emo ? `<i class="gcfme">${esc(x.fav.emo)}</i>` : ""}</span>` : '<span class="gcfm none" title="Chưa chọn nhân vật yêu thích">Chưa chọn</span>'}<span class="gcsc"><b>${n0(x.score)} <small class="gcpt">điểm</small></b><small>${n0(x.owned)} nhân vật</small></span></li>`).join("")}</ol>` : '<p class="empty">Chưa có ai sưu tầm. Bạn sẽ là người đầu tiên!</p>');
   }
 
   /* ---------- Vào trang ---------- */
@@ -950,9 +968,39 @@ a.gcachc{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ffc93d
 .gcvipt{align-self:flex-start;font-style:normal;font-size:.68rem;font-weight:800;padding:1px 8px;border-radius:999px;color:#1d1204;background:linear-gradient(180deg,#ffe7a6,#ffc24a)}
 .gcat.vip.got .gcmd{filter:drop-shadow(0 0 8px #ffb81f)}.gcat.vip .gcrw{background:#ffffff14;color:#ffe2a0;box-shadow:inset 0 0 0 1px #ffd27a44}.gcat.vip .gcatd{color:#8fe3b4}.gcat.vip .gcatci{box-shadow:inset 0 0 0 1px #ffd27a55}
 @media(prefers-reduced-motion:reduce){.gcc.my .gcim,.gcr.my,.gcmyb span,.gcmyhd h3,.gcbk.rmy,.gcmyx,.gcmyaur,.gcvipa,.gcmyem,.gcmysm,.gcw.my::before{animation:none}.gcov.my .gcmyem,.gcov.my .gcmysm,.gcov.my .gcmyb{opacity:1}}
+/* Biệt danh */
+.gcnk{font-size:.9rem}.gcc .gcse{font-size:.68rem;opacity:.85}
+.gcnkd{margin:0 0 -4px;font-family:var(--fd);font-size:1.05rem;font-weight:700;color:#ffd6f0}
+.gcnke{margin:10px 0 4px;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1f}.gcnke>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:600;font-size:.9rem}.gcnke>summary::-webkit-details-marker{display:none}.gcnke>summary svg{width:16px;height:16px;flex:none}
+.gcnke[open]>summary{border-bottom:1px solid #ffffff1a}.gcnke>:not(summary){margin-left:14px;margin-right:14px}.gcnke>.gcnka{margin-bottom:12px}
+.gcnkl{display:block;margin-top:10px;font-size:.82rem;font-weight:600;color:#e9e3ff}.gcnkl small{font-weight:400;color:#c9c0e8}
+.gcnke input{width:calc(100% - 28px);box-sizing:border-box;margin-top:5px;padding:8px 12px;border-radius:10px;border:1px solid #ffffff33;background:#0d0820;color:#fff;font:inherit}
+.gcemo{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;margin-top:6px;max-height:150px;overflow:auto}
+.gcemo button{all:unset;cursor:pointer;display:grid;place-items:center;height:34px;border-radius:8px;font-size:1.15rem;background:#ffffff0f}.gcemo button:hover{background:#ffffff24}.gcemo button.on{background:#ff5ef044;box-shadow:inset 0 0 0 2px #ff9ff3}.gcemo button:focus-visible{outline:2px solid #fff}
+.gcnka{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.gcnkp{color:#c9c0e8;font-size:.78rem}.gcnkx{color:#ffb4c4;font-size:.86rem;padding:8px 0}
+.gccmt{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:.84rem;color:#e9e3ff;cursor:pointer}.gccmt input{width:auto;margin:0}
+/* Bảng xếp hạng: chữ điểm, ô chưa chọn nhân vật */
+.gcpt{font-size:.72rem;font-weight:600;opacity:.75}
+.gcfm.none{display:grid;place-items:center;background:none;box-shadow:inset 0 0 0 1px var(--bd);font-size:.68rem;color:var(--mu);text-align:center;line-height:1.2;padding:2px}
+.gcfm{position:relative}.gcfme{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:1rem;filter:drop-shadow(0 1px 2px #0008)}
+.gcpth{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd);font-size:.86rem}.gcpth summary{cursor:pointer;font-weight:600}.gcpth p{margin:8px 0 0;color:var(--mu);line-height:1.55}
+/* Nhân vật yêu thích trong bình luận */
+.kgcc{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:2px 9px 2px 2px;border-radius:999px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--bd);font-size:.76rem;line-height:1.2;vertical-align:middle;color:var(--tx)}
+.kgcc:hover{box-shadow:inset 0 0 0 1px var(--ac)}.kgcc:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.kgci{flex:none;width:22px;height:22px;border-radius:50%;overflow:hidden;background:#2a2140;box-shadow:0 0 0 1.5px var(--kgc,#8c95a8)}.kgci img{width:100%;height:100%;object-fit:cover;display:block}
+.kgcc.r2{--kgc:#2f86f0}.kgcc.r3{--kgc:#9b45f5}.kgcc.r4{--kgc:#f2a300}.kgcc.r5{--kgc:#ff5ef0}.kgcc.my{--kgc:#d8c6ff;background:linear-gradient(115deg,#f7f2ff22,#bfeee622,#ffd1ea22),var(--s1)}
+.kgcc.my .kgci{box-shadow:0 0 0 1.5px #fff,0 0 8px #d8c6ff}
+.kgct{display:flex;align-items:baseline;gap:4px;min-width:0;overflow:hidden;white-space:nowrap}.kgct i{font-style:normal}.kgct b{overflow:hidden;text-overflow:ellipsis;font-weight:700}.kgct small{color:var(--mu);overflow:hidden;text-overflow:ellipsis}
 `;
   document.head.append(css);
-  window.KGC = { handles: a => ROUTES.includes(a), route, read, profileCard };
+  /* Nhân vật yêu thích cạnh tên trong bình luận: mỗi trang bình luận hỏi máy chủ một lần cho mọi người bình luận */
+  const PUB = {};
+  async function prefetch(uids) { const need = [...new Set(uids || [])].filter(u => u && !(u in PUB)); if (!need.length || !acctOn()) return;
+    try { const P = await rpc("gc_public", { ids: need.slice(0, 200) }); need.forEach(u => { PUB[u] = (P && P[u]) || null }) } catch (e) { need.forEach(u => { PUB[u] = null }) } }
+  function chip(uid, who) { const x = PUB[uid]; if (!x || !x.cmt || !x.fav) return ""; const f = x.fav;
+    return `<button type="button" class="kgcc r${f.r}${f.m ? " my" : ""}" data-kgc="${esc(uid)}" data-kgn="${esc(who || "")}" title="Nhân vật yêu thích: ${esc(f.name)}${f.nick ? ", biệt danh " + esc(f.nick) : ""}"><span class="kgci">${okImg(f.img) ? `<img src="${esc(f.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${imgSt(f)}">` : ""}</span><span class="kgct">${f.emo ? `<i>${esc(f.emo)}</i>` : ""}<b>${esc(f.nick || f.name)}</b>${f.nick ? `<small>${esc(f.name)}</small>` : ""}</span></button>` }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-kgc]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const x = PUB[b.dataset.kgc]; if (x && x.fav) detail({ ...x.fav, pv: b.dataset.kgn || "người này" }) });
+  window.KGC = { handles: a => ROUTES.includes(a), route, read, profileCard, prefetch, chip };
   // Gacha tải sau trang chương (mở thẳng link chương): tự tính chương đang mở
   { const m = /^#(novel|manga)\/([A-Za-z0-9._~-]+)\/(\d+)$/.exec(location.hash); if (m && document.getElementById("rd")) read(`${m[1]}/${m[2]}/${m[3]}`) }
 })();
