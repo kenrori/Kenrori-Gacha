@@ -185,7 +185,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
           const col = ((d.stat || {}).collects) || 0, en = bgInfo(d.infobox, ["英文名", "罗马字", "罗马音", "英文"]);
           out.push({ sid: String(x.id), name: en || x.name, alt: x.name, img: x.images.large, fav: col, note: col ? n0(col) + " người sưu tập" : "", role: BGR[x.relation] || "appears", r: col ? rBg(col) : x.relation === "主角" ? 3 : 1, g: gOf(d.gender) }) }));
         return { more: page * 24 < P.all.length, list: out.sort((a, b) => b.fav - a.fav) } } },
-    wiki: { n: "Wiki game", hint: "Fandom, wiki.gg: dán link wiki",
+    wiki: { n: "Wiki game", hint: "Fandom, wiki.gg, gbf.wiki: dán link wiki",
       // Mỗi game gọi nhân vật một kiểu (Characters, Operators, Agents, Servants...), nên tìm danh mục theo nhiều từ rồi xếp theo số trang
       async find(q) { const W = await wkApi(q); let cats = W.cat ? [W.cat] : [];
         if (!cats.length) { const seen = new Set();
@@ -217,7 +217,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
   };
   const SRC = { al: "anilist", mal: "mal", vndb: "vndb", kitsu: "kitsu", bgm: "bangumi", wiki: "wiki" }; // tên nguồn lưu trong cơ sở dữ liệu
   const ROLE = { main: "vai chính", primary: "nhân vật chính", side: "nhân vật phụ", appears: "xuất hiện" };
-  const PH = { wiki: "Link wiki, ví dụ https://arknights.wiki.gg hoặc link một danh mục …/wiki/Category:Operator" }; // gợi ý ô tìm theo nguồn
+  const PH = { wiki: "Link wiki, ví dụ https://arknights.wiki.gg, https://gbf.wiki hoặc link một danh mục …/wiki/Category:Operator" }; // gợi ý ô tìm theo nguồn
   const rSel = (v, attr) => `<select ${attr}>${RN.map((n, i) => `<option value="${i + 1}"${+v === i + 1 ? " selected" : ""}>${n}</option>`).join("")}</select>`;
   const gSel = (v, attr) => `<select ${attr}>${Object.entries(GCG).map(([k, l]) => `<option value="${k}"${v === k ? " selected" : ""}>${l}</option>`).join("")}</select>`;
   const thumb = u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
@@ -253,8 +253,6 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <div class="g2"><div><label>Số nhân vật muốn có</label><input type="number" id="gb_n" min="100" max="100000" step="100" value="20000"></div><div><p class="mu" style="margin-top:28px">Chỉ lấy nhân vật AniList ghi giới tính là nữ.</p></div></div>
 <label class="ck"><input type="checkbox" id="gb_fresh"> Quét lại từ đầu <small class="mu">(chỉ khi muốn làm lại toàn bộ; bình thường công cụ tự chạy tiếp từ chỗ dừng lần trước, kể cả trên máy khác)</small></label>
 <div class="acts"><button type="button" id="gb_go">Chạy</button><button type="button" class="sec" id="gb_stop" hidden>Tạm dừng</button><span class="mu" id="gb_st"></span></div><i class="gbbar"><i id="gb_pb"></i></i></div>
-<div class="gcpn"><h4>Nhập nhân vật nữ Granblue Fantasy từ gbf.wiki</h4><p class="mu">Lấy mọi nhân vật nữ trong bảng dữ liệu của gbf.wiki, theo giới tính chính thức trong game (không đoán theo ngoại hình). Nhân vật nam không lấy; nhân vật game ghi giới tính khác hoặc nhiều giới tính được thêm ở dạng "Chưa rõ", chỉ vào vòng quay khi bạn cho phép. Mỗi nhân vật một thẻ, các bản khác (Holiday, Grand...) thành ảnh phụ. Bản đồ bơi, yukata, halloween được đưa vào mục <b>Ảnh người dùng gửi</b> để bạn duyệt trước; nhân vật chỉ có bản như vậy được thêm ở trạng thái ẩn. Độ hiếm ban đầu: R thành N, SR thành R, SSR thành SR, SSR giới hạn (Grand, Gala, Zodiac) thành SSR. Nhân vật đã có trong kho được giữ nguyên, chỉ thêm ảnh còn thiếu. Chạy lại bất cứ lúc nào để lấy nhân vật mới ra. Dữ liệu gbf.wiki theo giấy phép CC BY-NC-SA 4.0; ảnh thuộc Cygames.</p>
-<div class="acts"><button type="button" id="gw_go">Nhập từ gbf.wiki</button><button type="button" class="sec" id="gw_stop" hidden>Dừng</button><span class="mu" id="gw_st"></span></div><i class="gbbar"><i id="gw_pb"></i></i></div>
 <div class="gcpn"><div class="gclh"><h4>Nhân vật trong kho <small class="mu" id="gl_tot">${n0(R.total)}</small></h4><span class="gcrs">${RN.map((n, i) => BY[i] ? `<em class="gcrt r${i + 1}">${n} ${n0(BY[i])}</em>` : "").join("")}</span></div>
 <div class="glf"><input id="gc_f" type="search" placeholder="Tìm tên nhân vật hoặc tên bộ"><select id="gl_r"><option value="0">Mọi độ hiếm</option>${RN.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("")}</select><select id="gl_s"><option value="all">Đang mở và đã ẩn</option><option value="on">Đang mở</option><option value="off">Đã ẩn</option><option value="myth">Thần thoại</option><option value="m_wait">Nhân vật nam chờ cho phép</option><option value="m_ok">Nam hoặc chưa rõ, đã cho vào Gacha</option></select></div>
 <p class="mu" id="gl_imp" hidden></p>
@@ -308,7 +306,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 <label>Các mốc</label><div class="gcml" id="gca_l"></div>
 <div class="acts"><button type="button" class="sec sm" id="gca_add">Thêm mốc</button><button type="button" class="sec sm" id="gca_def">Dùng lại các mốc mặc định</button></div>
 <div class="acts"><button type="button" class="" id="gcs_sv">Lưu mảnh và thành tựu</button></div></details>
-<style>.gcsrc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.gcsrc .chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;line-height:1.25}.gcsrc .chip small{font-size:.74rem;opacity:.75;font-weight:400}.gcsr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gcsr button{display:flex;gap:8px;align-items:center;text-align:left;max-width:320px}.gcsr img{width:34px;height:48px;object-fit:cover;border-radius:4px}.gcpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}.gcpc{border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:.85rem}.gcpc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}.gcpc.off{opacity:.45}.gcpc.dup{outline:2px dashed var(--bd)}.gcpc.mg{outline:2px solid #2f9e6a}.gcpc .gcmg{font-size:.76rem;color:#1f7a50;font-weight:600}.gcpc select{padding:4px;font-size:.82rem}.gcal{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;margin:8px 0 18px}.gcar{display:grid;grid-template-columns:40px minmax(0,1fr) 90px 100px auto auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--s1);font-size:.88rem}.gcar img{width:40px;height:54px;object-fit:cover;border-radius:4px}.gcfrm[data-tf]{width:40px;height:54px;border-radius:4px;flex:0 0 auto}.gcfrm[data-tf] img{border-radius:0}.gdc .gcfrm[data-tf]{width:48px;height:64px;border-radius:6px}.gcar.off{opacity:.55}.gcar select{padding:4px;font-size:.82rem;margin:0}.gcim{border:1px solid var(--bd);border-radius:10px;padding:12px;margin:-2px 0 6px;background:var(--bg)}.gcim h5{margin:0 0 8px;font-size:.92rem}.gcimg{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.gcimg figure{margin:0;width:96px;display:flex;flex-direction:column;gap:4px;font-size:.76rem}.gcimg figure img{width:96px;height:128px;object-fit:cover;border-radius:6px;display:block}
+<style>.gwbox{flex:1 1 100%;grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff1a}.gwbox p{margin:0;line-height:1.55}.gwbox .acts{margin:0}.gcsrc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.gcsrc .chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;line-height:1.25}.gcsrc .chip small{font-size:.74rem;opacity:.75;font-weight:400}.gcsr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.gcsr button{display:flex;gap:8px;align-items:center;text-align:left;max-width:320px}.gcsr img{width:34px;height:48px;object-fit:cover;border-radius:4px}.gcpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}.gcpc{border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:.85rem}.gcpc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}.gcpc.off{opacity:.45}.gcpc.dup{outline:2px dashed var(--bd)}.gcpc.mg{outline:2px solid #2f9e6a}.gcpc .gcmg{font-size:.76rem;color:#1f7a50;font-weight:600}.gcpc select{padding:4px;font-size:.82rem}.gcal{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;margin:8px 0 18px}.gcar{display:grid;grid-template-columns:40px minmax(0,1fr) 90px 100px auto auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--s1);font-size:.88rem}.gcar img{width:40px;height:54px;object-fit:cover;border-radius:4px}.gcfrm[data-tf]{width:40px;height:54px;border-radius:4px;flex:0 0 auto}.gcfrm[data-tf] img{border-radius:0}.gdc .gcfrm[data-tf]{width:48px;height:64px;border-radius:6px}.gcar.off{opacity:.55}.gcar select{padding:4px;font-size:.82rem;margin:0}.gcim{border:1px solid var(--bd);border-radius:10px;padding:12px;margin:-2px 0 6px;background:var(--bg)}.gcim h5{margin:0 0 8px;font-size:.92rem}.gcimg{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.gcimg figure{margin:0;width:96px;display:flex;flex-direction:column;gap:4px;font-size:.76rem}.gcimg figure img{width:96px;height:128px;object-fit:cover;border-radius:6px;display:block}
 .gcfrm{position:relative;display:block;width:96px;height:128px;border-radius:6px;overflow:hidden;background:#1a1330}.gcfrm img{position:relative;z-index:1;width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover}
 .gcfrm.fit::before{content:"";position:absolute;inset:-12px;background:var(--bg) center/cover;filter:blur(10px) brightness(.55)}
 .gcimg figure.main .gcfrm{outline:3px solid #c0f;outline-offset:-3px}.gcimg figure.main .gcfrm img{outline:0}
@@ -367,7 +365,7 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
     const GT = [
       ["tong", "Tổng quan", /^Quay gacha đang/],
       ["kho", "Kho nhân vật", /^Nhân vật trong kho/],
-      ["them", "Thêm nhân vật", /^Thêm nhân vật|^Nhập hàng loạt|^Nhập nhân vật|^Nhật ký thêm|^Thêm thủ công/],
+      ["them", "Thêm nhân vật", /^Thêm nhân vật|^Nhập hàng loạt|^Nhật ký thêm|^Thêm thủ công/],
       ["duyet", "Duyệt", /^Ảnh người dùng gửi|^Chưa rõ giới tính|^Biệt danh mới|^Nhân vật nam chờ|^Nhân vật trùng/],
       ["nguoi", "Người chơi", /^Người chơi/],
       ["cfg", "Cấu hình", /^(Cấu hình vòng quay|Mảnh nhân vật)/]];
@@ -530,10 +528,14 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
 
     /* ----- Nhập nhân vật nữ từ gbf.wiki (bảng Cargo "characters") ----- */
     let GWRUN = false; const GWAPI = "https://gbf.wiki/api.php";
-    Q("#gw_stop").onclick = () => { GWRUN = false; Q("#gw_stop").hidden = true };
-    Q("#gw_go").onclick = () => (async () => {
-      const st = t => { Q("#gw_st").textContent = t }, pb = v => { Q("#gw_pb").style.width = Math.min(100, v).toFixed(1) + "%" };
-      GWRUN = true; Q("#gw_go").disabled = true; Q("#gw_stop").hidden = false;
+    const isGbf = q => { try { return /(^|\.)gbf\.wiki$/i.test(new URL(/^https?:\/\//i.test(q) ? q : "https://" + q).hostname) } catch (e) { return false } };
+    const gwBox = () => `<div class="gwbox"><p><b>gbf.wiki có bảng dữ liệu nhân vật riêng</b>, nên không cần chọn danh mục: công cụ lấy mọi nhân vật nữ Granblue Fantasy theo giới tính chính thức trong game (không đoán theo ngoại hình). Nhân vật nam không lấy; nhân vật game ghi giới tính khác thành "Chưa rõ", chỉ vào vòng quay khi bạn cho phép.</p>
+<p class="mu">Mỗi nhân vật một thẻ, các bản Grand, Holiday… thành ảnh phụ. Bản đồ bơi, yukata, halloween vào mục Duyệt › Ảnh người dùng gửi; nhân vật chỉ có bản như vậy được thêm ở trạng thái ẩn. Độ hiếm ban đầu: R thành N, SR thành R, SSR thành SR, SSR giới hạn (Grand, Gala, Zodiac) thành SSR. Nhân vật đã có được giữ nguyên, chỉ thêm ảnh còn thiếu; chạy lại lúc nào cũng được. Dữ liệu gbf.wiki theo CC BY-NC-SA 4.0, ảnh thuộc Cygames.</p>
+<div class="acts"><button type="button" id="gw_go">Nhập tất cả nhân vật nữ từ gbf.wiki</button><button type="button" class="sec" id="gw_stop" hidden>Dừng</button><span class="mu" id="gw_st"></span></div><i class="gbbar"><i id="gw_pb"></i></i></div>`;
+    Q("#gc_sr").addEventListener("click", e => { if (e.target.closest("#gw_stop")) { GWRUN = false; Q("#gw_stop").hidden = true } else if (e.target.closest("#gw_go") && !GWRUN) gwRun() });
+    const gwRun = () => (async () => {
+      const st = t => { const e = Q("#gw_st"); if (e) e.textContent = t }, pb = v => { const e = Q("#gw_pb"); if (e) e.style.width = Math.min(100, v).toFixed(1) + "%" };
+      GWRUN = true; if (Q("#gw_go")) { Q("#gw_go").disabled = true; Q("#gw_stop").hidden = false }
       try {
         // 1. Danh sách nhân vật không phải nam, 500 dòng mỗi lần
         const rows = []; let fields = "_pageName=link,name,jpname,rarity,gender,obtain";
@@ -558,9 +560,9 @@ ${window.KGA_SITE ? "" : `<label class="ck"><input type="checkbox" id="gm_on"${d
         for (let i = 0; i < out.length && GWRUN; i += 40) { const r = await GCX("gc_admin_gbf", { import_id: imp, chars: out.slice(i, i + 40) }); for (const k in S) S[k] += +r[k] || 0;
           pb(50 + (i + 40) / out.length * 50); st(`Đang thêm: ${n0(Math.min(out.length, i + 40))}/${n0(out.length)} nhân vật...`) }
         log(`${GWRUN ? "✅ Nhập gbf.wiki xong" : "⏸️ Đã dừng giữa chừng"}: thêm mới ${n0(S.new)} nhân vật${S.hidden ? ` (${n0(S.hidden)} đang ẩn chờ duyệt)` : ""}, thêm ảnh cho ${n0(S.merged)} nhân vật có sẵn, ${n0(S.wait)} ảnh trang phục đặc biệt chờ duyệt.${G.length - out.length > 0 ? ` Bỏ qua ${n0(G.length - out.length)} nhân vật không có ảnh.` : ""}`);
-        st(`Lần chạy gần nhất: thêm ${n0(S.new)}, chờ duyệt ${n0(S.wait)} ảnh.`); pb(100); guLoad(); dGc(b);
+        st(`Xong: thêm ${n0(S.new)} nhân vật, ${n0(S.wait)} ảnh chờ duyệt.`); pb(100); guLoad();
       } catch (e) { log("❌ gbf.wiki: " + e.message); st("") }
-      finally { GWRUN = false; Q("#gw_go").disabled = false; Q("#gw_stop").hidden = true } })();
+      finally { GWRUN = false; if (Q("#gw_go")) { Q("#gw_go").disabled = false; Q("#gw_stop").hidden = true } } })();
 
     /* ----- Quản lý ảnh của một nhân vật ----- */
     const imX = () => CH.find(c => c.id === IMG.id);
@@ -664,7 +666,9 @@ ${P ? `<p class="mu">${P.loading ? "Đang tải ảnh..." : P.imgs.length ? `Ả
     /* ----- Tìm bộ và thêm nhân vật ----- */
     Q(".gcsrc").onclick = e => { const bt = e.target.closest("[data-pv]"); if (!bt) return; GCV = bt.dataset.pv; QA(".gcsrc .chip").forEach(x => { x.classList.toggle("on", x === bt); x.setAttribute("aria-selected", x === bt) }); Q("#gc_go").textContent = "Tìm trên " + PV[GCV].n; Q("#gc_q").placeholder = PH[GCV] || "Tên bộ, ví dụ: Zero no Tsukaima"; Q("#gc_sr").innerHTML = ""; PK = null; pkDraw() };
     let FOUND = [];
-    const search = () => run(async () => { const q = Q("#gc_q").value.trim(); if (!q) return; Q("#gc_sr").innerHTML = '<p class="mu">Đang tìm...</p>'; const pv = GCV;
+    const search = () => run(async () => { const q = Q("#gc_q").value.trim(); if (!q) return; const pv = GCV;
+      if (pv === "wiki" && isGbf(q)) { FOUND = []; PK = null; pkDraw(); Q("#gc_sr").innerHTML = gwBox(); return }
+      Q("#gc_sr").innerHTML = '<p class="mu">Đang tìm...</p>';
       FOUND = await PV[pv].find(q); FOUND.forEach(m => m.pv = pv);
       Q("#gc_sr").innerHTML = FOUND.length ? FOUND.map((m, i) => `<button type="button" class="sec sm" data-m="${i}">${m.cov ? thumb(m.cov) : ""}<span>${esc(m.t)}<br><small class="mu">${esc(m.sub || "")}</small></span></button>`).join("") : `<p class="mu">${pv === "wiki" ? "Wiki này không có danh mục nhân vật nào. Dán thẳng link danh mục, ví dụ …/wiki/Category:Characters" : `Không thấy bộ nào trên ${PV[pv].n}. Thử tên tiếng Nhật viết bằng chữ Latinh hoặc tên tiếng Anh.`}</p>` });
     Q("#gc_go").onclick = search; Q("#gc_q").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); search() } };
